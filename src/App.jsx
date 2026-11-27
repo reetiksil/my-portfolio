@@ -1,11 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Cloud,
   BrainCircuit,
   RefreshCw,
   CheckCircle2,
-  Sparkles,
   Wifi,
   WifiOff,
   ArrowUpRight,
@@ -19,25 +17,21 @@ import {
   X,
   Copy,
   Check,
-  Sprout,
   Sun,
-  Moon,
   ShieldCheck,
-  Heart,
-  Coffee,
   ChevronDown,
-  Smile,
+  ChevronRight,
   Volume2,
   VolumeX,
   Terminal,
   Wind,
   Clock,
-  Calendar,
   Sliders,
   Eye,
   Layers,
   Database,
-  CheckCheck
+  CheckCheck,
+  Play
 } from 'lucide-react';
 
 // ============================================================================
@@ -468,14 +462,6 @@ function formatHourMinuteFromFloat(hourFloat) {
 const SMOOTH_SPRING = { type: 'spring', stiffness: 260, damping: 26 };
 const GENTLE_SPRING = { type: 'spring', stiffness: 180, damping: 24 };
 
-const KINDNESS_NOTES = [
-  'Hope your deployments are green and peaceful today 🌿',
-  'Remember to unclench your jaw and take a sip of water 💧',
-  'Small, steady commits build the most resilient systems ☀️',
-  'May your logs be clean and your Assam tea stay warm 🍵',
-  'Take a gentle breath — your architecture is coming together ✨'
-];
-
 // ============================================================================
 // SUBLIME 60FPS CALM BREEZE, SAKURA BLOSSOMS & ATMOSPHERIC SKY CANVAS
 // ============================================================================
@@ -529,7 +515,7 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
     const isSunlit = theme.id === 'sunlit';
     const isMorning = theme.id === 'matcha';
 
-    const totalBotanicalCount = isZephyr ? 24 : 16;
+    const totalBotanicalCount = isZephyr ? 15 : 10;
 
     // Create botanical particles: mix of green leaves and notched cherry blossom petals in Sakura mode
     const particles = Array.from({ length: totalBotanicalCount }, (_, i) => {
@@ -573,7 +559,7 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
     });
 
     // Ambient luminous motes (Fireflies at night, Dewdrops in morning, Pollen in sunlit, Dusk motes in twilight)
-    const moteCount = isNight ? 22 : isTwilight || isMorning || isSunlit ? 14 : 8;
+    const moteCount = isNight ? 14 : isTwilight || isMorning || isSunlit ? 9 : 5;
     const motes = Array.from({ length: moteCount }, (_, i) => ({
       id: i,
       x: Math.random() * width,
@@ -599,7 +585,7 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
     // Subtle twinkling stars for Starlit Moss & Twilight modes
     const stars =
       isNight || isTwilight
-        ? Array.from({ length: isNight ? 36 : 14 }, (_, i) => ({
+        ? Array.from({ length: isNight ? 24 : 9 }, (_, i) => ({
             x: Math.random() * width,
             y: Math.random() * (height * 0.55),
             r: 0.8 + Math.random() * 1.4,
@@ -609,12 +595,12 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
         : [];
 
     // Subtle wind current ribbons flowing across the screen
-    const ribbons = Array.from({ length: isZephyr ? 4 : 3 }, (_, i) => ({
+    const ribbons = Array.from({ length: 2 }, (_, i) => ({
       id: i,
-      yBase: height * (0.18 + i * 0.24),
+      yBase: height * (0.24 + i * 0.36),
       phase: i * 2.1,
-      speed: (0.008 + i * 0.002) * speedMultiplier,
-      amplitude: 28 + i * 10
+      speed: (0.006 + i * 0.002) * speedMultiplier,
+      amplitude: 20 + i * 8
     }));
 
     let time = 0;
@@ -887,19 +873,19 @@ const InteractiveCreaturesLayer = ({
       { xPct: 72, yPct: 76 }
     ];
 
-    const initialCreatures = Array.from({ length: 3 }, (_, idx) => {
-      const spot = perchSpots[(idx * 2) % perchSpots.length];
+    const initialCreatures = Array.from({ length: 2 }, (_, idx) => {
+      const spot = perchSpots[(idx * 3) % perchSpots.length];
       const startPerched = idx === 1;
       return {
         id: `${theme.id}-${idx}`,
         type,
-        xPct: startPerched ? spot.xPct : 15 + idx * 32,
-        yPct: startPerched ? spot.yPct : 18 + idx * 16,
+        xPct: startPerched ? spot.xPct : 18 + idx * 36,
+        yPct: startPerched ? spot.yPct : 20 + idx * 16,
         targetXPct: spot.xPct,
         targetYPct: spot.yPct,
         state: startPerched ? 'perched' : 'flying', // 'flying' | 'perched'
         facingRight: idx % 2 === 0,
-        scale: 0.92 + (idx % 2) * 0.14
+        scale: 0.92 + (idx % 2) * 0.12
       };
     });
 
@@ -911,8 +897,8 @@ const InteractiveCreaturesLayer = ({
         prev.map((c) => {
           const rand = Math.random();
           if (c.state === 'perched') {
-            // 45% chance to take off and fly to a new random sky coordinate or perch
-            if (rand < 0.45) {
+            // 32% chance to take off and fly to a new random sky coordinate or perch
+            if (rand < 0.32) {
               const nextX = 10 + Math.random() * 80;
               const nextY = 12 + Math.random() * 68;
               return {
@@ -954,7 +940,7 @@ const InteractiveCreaturesLayer = ({
           }
         })
       );
-    }, 4600);
+    }, 6800);
 
     return () => clearInterval(interval);
   }, [theme.id, theme.creatureType, breezeMode]);
@@ -968,7 +954,7 @@ const InteractiveCreaturesLayer = ({
     const destY = 18 + Math.random() * 45;
 
     setCreatures((prev) => [
-      ...prev.slice(-4), // cap max active interactive creatures at 5 so UI stays serene
+      ...prev.slice(-2), // cap max active interactive creatures at 3 so UI stays serene
       {
         id: newId,
         type,
@@ -1416,223 +1402,105 @@ const InteractiveCreaturesLayer = ({
 // INTERACTIVE SUNLIGHT, CELESTIAL & BOTANICAL HERO ILLUSTRATION
 // ============================================================================
 
-const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
-  const [lampWarmth, setLampWarmth] = useState(true);
-  const [plantSprouts, setPlantSprouts] = useState(2);
-  const [teaSteaming, setTeaSteaming] = useState(false);
-  const [microToast, setMicroToast] = useState(
-    'Tip: Click the sky orb, swaying monstera leaves, or cup of Assam tea!'
-  );
-
+const SereneWorkspaceIllustration = ({ theme, breezeMode }) => {
   const isNight = theme.skyMode === 'night';
   const isGolden = theme.skyMode === 'golden';
-
-  const handleToggleLamp = () => {
-    const next = !lampWarmth;
-    setLampWarmth(next);
-    playSereneChime(soundEnabled, 'spark');
-    setMicroToast(
-      next
-        ? isNight
-          ? '🌙 Cozy ambient desk glow & fireflies illuminated.'
-          : '☀️ Warm sunbeam & atmospheric window glow active.'
-        : '🌤️ Switched to crisp, distraction-free studio light.'
-    );
-  };
-
-  const handleWaterPlant = () => {
-    const nextCount = (plantSprouts % 3) + 1;
-    setPlantSprouts(nextCount);
-    playSereneChime(soundEnabled, 'chime');
-    setMicroToast(
-      `🌱 Monstera watered! ${nextCount} happy leaf cluster${nextCount > 1 ? 's' : ''} swaying in the breeze.`
-    );
-  };
-
-  const handleSipTea = () => {
-    setTeaSteaming(true);
-    playSereneChime(soundEnabled, 'spark');
-    setMicroToast('🍵 Fresh Assam Orthodox tea steaming — ready for calm debugging!');
-    setTimeout(() => setTeaSteaming(false), 2600);
-  };
-
-  // Gentle wind sway duration synced with breezeMode
-  const swayDuration = breezeMode === 'zephyr' ? 2.8 : breezeMode === 'still' ? 0 : 4.2;
+  const swayDuration = breezeMode === 'zephyr' ? 3.2 : breezeMode === 'still' ? 0 : 4.8;
 
   return (
-    <div className="relative w-full max-w-[490px] mx-auto select-none">
-      {/* Gentle Floating Cloud & CI Status Pill */}
-      <motion.div
-        animate={{ y: [-4, 4, -4] }}
-        transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-        style={{
-          backgroundColor: theme.surfaceElevated,
-          borderColor: theme.border,
-          color: theme.textPrimary
-        }}
-        className="absolute -top-3 left-2 sm:left-6 z-20 px-4 py-2 rounded-full border shadow-xs ring-1 ring-black/5 flex items-center gap-2.5 text-xs font-medium"
-      >
-        <span
-          className="w-2.5 h-2.5 rounded-full animate-pulse"
-          style={{ backgroundColor: theme.accentPrimary }}
-        />
-        <span>CI/CD Pipeline: Calm &amp; Passing</span>
-      </motion.div>
-
-      {/* Gentle Floating U-Net Segmentation Pill */}
-      <motion.div
-        animate={{ y: [4, -4, 4] }}
-        transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-        style={{
-          backgroundColor: theme.surfaceElevated,
-          borderColor: theme.border,
-          color: theme.textPrimary
-        }}
-        className="absolute top-12 -right-1 sm:right-2 z-20 px-4 py-2 rounded-full border shadow-xs ring-1 ring-black/5 flex items-center gap-2 text-xs font-medium"
-      >
-        <Sparkles className="w-3.5 h-3.5" style={{ color: theme.accentSecondary }} />
-        <span>U-Net Lesion Mask Ready</span>
-      </motion.div>
-
-      {/* Soft Card Container for Illustration */}
+    <div className="relative w-full max-w-[460px] mx-auto select-none">
+      {/* Soft Card Container for Atmospheric Workspace Visual */}
       <div
         style={{
           backgroundColor: theme.surface,
           borderColor: theme.border
         }}
-        className="rounded-3xl border ring-1 ring-black/5 p-6 sm:p-7 shadow-sm relative overflow-hidden transition-colors duration-700"
+        className="rounded-3xl border ring-1 ring-black/5 p-5 sm:p-6 shadow-sm relative overflow-hidden transition-colors duration-700"
       >
-        {/* Interactive Sunbeam / Nocturnal Glow Overlay */}
-        <AnimatePresence>
-          {lampWarmth && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: isNight ? 0.35 : 0.48 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
-              style={{
-                background: `radial-gradient(circle at 76% 22%, ${theme.accentSecondarySoft}, transparent 68%)`
-              }}
-              className="absolute inset-0 pointer-events-none"
-            />
-          )}
-        </AnimatePresence>
+        {/* Subtle Sky / Sunbeam Glow Overlay */}
+        <div
+          style={{
+            opacity: isNight ? 0.3 : 0.44,
+            background: `radial-gradient(circle at 76% 22%, ${theme.accentSecondarySoft}, transparent 68%)`
+          }}
+          className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+        />
 
         <svg
-          viewBox="0 0 460 355"
+          viewBox="0 0 460 330"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-auto relative z-10"
+          role="img"
+          aria-label="Serene developer workspace illustration"
         >
           {/* Atmospheric Window / Sky Backdrop Orbs */}
           <circle
             cx="335"
-            cy="105"
-            r={lampWarmth ? '88' : '68'}
+            cy="102"
+            r="84"
             fill={theme.accentSecondarySoft}
-            opacity={lampWarmth ? (isNight ? '0.55' : '0.9') : '0.35'}
+            opacity={isNight ? '0.5' : '0.85'}
             className="transition-all duration-700"
           />
           <circle
             cx="145"
-            cy="145"
-            r="92"
+            cy="140"
+            r="88"
             fill={theme.accentPrimarySoft}
-            opacity={isNight ? '0.45' : '0.68'}
+            opacity={isNight ? '0.42' : '0.64'}
             className="transition-all duration-700"
           />
 
-          {/* Interactive Sky Orb: Sun by Day, Golden Orb at Sunset, Crescent Moon & Stars at Night */}
-          <g onClick={handleToggleLamp} className="cursor-pointer group">
-            <title>Click to toggle atmospheric light glow</title>
-            {isNight ? (
-              <g>
-                <circle
-                  cx="372"
-                  cy="76"
-                  r="20"
-                  fill={lampWarmth ? '#E2B86B' : theme.border}
-                  className="transition-all duration-500"
-                />
-                {/* Crescent cutout */}
-                <circle
-                  cx="380"
-                  cy="70"
-                  r="16"
-                  fill={theme.surface}
-                  className="transition-all duration-500"
-                />
-                {/* Twinkling fireflies / stars */}
-                {lampWarmth && (
-                  <g fill="#E2B86B">
-                    <circle cx="330" cy="58" r="2.2" opacity="0.85" />
-                    <circle cx="398" cy="105" r="1.8" opacity="0.7" />
-                    <circle cx="310" cy="95" r="2" opacity="0.75" />
-                  </g>
-                )}
+          {/* Sky Orb: Sun by Day, Golden Orb at Sunset, Crescent Moon & Stars at Night */}
+          {isNight ? (
+            <g>
+              <circle cx="372" cy="74" r="19" fill="#E2B86B" />
+              <circle cx="380" cy="68" r="15" fill={theme.surface} />
+              <g fill="#E2B86B">
+                <circle cx="330" cy="56" r="2" opacity="0.8" />
+                <circle cx="398" cy="102" r="1.6" opacity="0.65" />
+                <circle cx="312" cy="92" r="1.8" opacity="0.7" />
               </g>
-            ) : (
-              <g>
-                <circle
-                  cx="372"
-                  cy="76"
-                  r="22"
-                  fill={
-                    lampWarmth
-                      ? isGolden
-                        ? '#E88D57'
-                        : '#F6BD60'
-                      : theme.border
-                  }
-                  className="transition-all duration-500 group-hover:scale-110 origin-center"
-                />
-                {lampWarmth && (
-                  <circle
-                    cx="372"
-                    cy="76"
-                    r="31"
-                    stroke={isGolden ? '#E88D57' : '#F6BD60'}
-                    strokeWidth="2"
-                    strokeDasharray="4 4"
-                    opacity="0.75"
-                  />
-                )}
-              </g>
-            )}
-          </g>
-
-          {/* Subtle Animated Wind Ribbon Inside Illustration */}
-          {breezeMode !== 'still' && (
-            <motion.path
-              d="M 38 142 Q 125 124, 210 140 T 412 132"
-              stroke={theme.accentPrimary}
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-              fill="none"
-              initial={{ strokeDashoffset: 0, opacity: 0.28 }}
-              animate={{ strokeDashoffset: -48, opacity: [0.18, 0.42, 0.18] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
-            />
+            </g>
+          ) : (
+            <g>
+              <circle
+                cx="372"
+                cy="74"
+                r="20"
+                fill={isGolden ? '#E88D57' : '#F6BD60'}
+              />
+              <circle
+                cx="372"
+                cy="74"
+                r="29"
+                stroke={isGolden ? '#E88D57' : '#F6BD60'}
+                strokeWidth="1.75"
+                strokeDasharray="4 4"
+                opacity="0.65"
+              />
+            </g>
           )}
 
-          {/* Soft Cloud / Telemetry Node in Sky */}
-          <g opacity="0.92">
+          {/* Soft Telemetry Node in Sky */}
+          <g opacity="0.9">
             <rect
               x="56"
-              y="56"
-              width="96"
-              height="34"
-              rx="17"
+              y="54"
+              width="92"
+              height="32"
+              rx="16"
               fill={theme.surfaceElevated}
               stroke={theme.border}
-              strokeWidth="2"
+              strokeWidth="1.75"
             />
-            <circle cx="76" cy="73" r="5" fill={theme.accentPrimary} />
+            <circle cx="75" cy="70" r="4.5" fill={theme.accentPrimary} />
             <line
-              x1="90"
-              y1="73"
-              x2="134"
-              y2="73"
+              x1="88"
+              y1="70"
+              x2="130"
+              y2="70"
               stroke={theme.textMuted}
               strokeWidth="2.5"
               strokeLinecap="round"
@@ -1640,26 +1508,23 @@ const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
             />
           </g>
 
-          {/* Gentle Connecting Flow Curve */}
+          {/* Connecting Flow Curve */}
           <path
-            d="M152 73 C210 73, 220 120, 275 120"
+            d="M148 70 C206 70, 218 116, 272 116"
             stroke={theme.accentPrimary}
-            strokeWidth="2"
+            strokeWidth="1.75"
             strokeDasharray="5 5"
-            opacity="0.55"
+            opacity="0.45"
           />
 
-          {/* Interactive Botanical Monstera Plant on Left of Desk (Sways with the Breeze!) */}
-          <g onClick={handleWaterPlant} className="cursor-pointer">
-            <title>Click to nurture the office plant</title>
-
-            {/* Swaying Foliage Group */}
+          {/* Botanical Monstera Plant on Left of Desk (Sways gently with breezeMode) */}
+          <g>
             <motion.g
-              style={{ transformOrigin: '94px 240px' }}
+              style={{ transformOrigin: '94px 236px' }}
               animate={
                 breezeMode === 'still'
                   ? { rotate: 0 }
-                  : { rotate: [-2.2, 3.8, -1.5, 2.6, -2.2] }
+                  : { rotate: [-1.8, 2.8, -1.2, 2.0, -1.8] }
               }
               transition={
                 breezeMode === 'still'
@@ -1667,113 +1532,76 @@ const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
                   : { duration: swayDuration, repeat: Infinity, ease: 'easeInOut' }
               }
             >
-              {/* Base Leaves */}
               <path
-                d="M94 240 C72 218, 62 191, 76 178 C90 188, 96 214, 94 240 Z"
+                d="M94 236 C72 214, 62 187, 76 174 C90 184, 96 210, 94 236 Z"
                 fill={theme.accentPrimary}
               />
               <path
-                d="M95 240 C115 212, 130 194, 118 176 C100 186, 95 211, 95 240 Z"
+                d="M95 236 C115 208, 130 190, 118 172 C100 182, 95 207, 95 236 Z"
                 fill={theme.accentPrimary}
                 opacity="0.82"
               />
               <path
-                d="M94 240 C94 208, 88 172, 98 160 C108 172, 102 208, 94 240 Z"
+                d="M94 236 C94 204, 88 168, 98 156 C108 168, 102 204, 94 236 Z"
                 fill={theme.accentPrimary}
                 opacity="0.95"
               />
-
-              {/* Extra Sprouting Leaves When Clicked */}
-              {plantSprouts >= 2 && (
-                <path
-                  d="M94 235 C66 228, 52 210, 62 198 C76 202, 86 218, 94 235 Z"
-                  fill={theme.accentPrimary}
-                  opacity="0.75"
-                />
-              )}
-              {plantSprouts >= 3 && (
-                <g>
-                  <path
-                    d="M96 235 C124 226, 138 208, 128 196 C114 202, 104 218, 96 235 Z"
-                    fill={theme.accentPrimary}
-                    opacity="0.75"
-                  />
-                  <circle cx="98" cy="152" r="5" fill={theme.accentSecondary} />
-                </g>
-              )}
             </motion.g>
 
             {/* Terracotta Pot */}
             <path
-              d="M72 248 L116 248 L110 291 C109 294, 105 296, 102 296 L86 296 C83 296, 79 294, 78 291 Z"
+              d="M72 244 L116 244 L110 287 C109 290, 105 292, 102 292 L86 292 C83 292, 79 290, 78 287 Z"
               fill={theme.accentSecondary}
               opacity="0.92"
             />
             <rect
               x="68"
-              y="240"
+              y="236"
               width="52"
               height="10"
               rx="5"
               fill={theme.accentSecondary}
             />
-            {/* Happy Little Face on Terracotta Pot */}
-            <circle cx="87" cy="270" r="1.8" fill="#FFFFFF" />
-            <circle cx="101" cy="270" r="1.8" fill="#FFFFFF" />
-            <path
-              d="M91 275 C93 278, 96 278, 98 275"
-              stroke="#FFFFFF"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
           </g>
 
-          {/* Peaceful Developer Character at Desk */}
+          {/* Developer Character at Desk */}
           <g>
-            {/* Soft Rounded Shoulders / Sweater */}
             <path
-              d="M168 296 L180 208 C184 186, 204 176, 235 176 C266 176, 286 186, 290 208 L302 296 Z"
+              d="M168 292 L180 204 C184 182, 204 172, 235 172 C266 172, 286 182, 290 204 L302 292 Z"
               fill={theme.accentPrimary}
             />
-            {/* Collar Detail */}
-            <path d="M218 176 L235 200 L252 176 Z" fill={theme.surface} />
-            {/* Neck & Head */}
-            <rect x="224" y="148" width="22" height="32" rx="10" fill="#F5D6C6" />
-            <circle cx="235" cy="130" r="26" fill="#F5D6C6" />
-            {/* Warm Relaxed Hair */}
+            <path d="M218 172 L235 196 L252 172 Z" fill={theme.surface} />
+            <rect x="224" y="144" width="22" height="32" rx="10" fill="#F5D6C6" />
+            <circle cx="235" cy="126" r="26" fill="#F5D6C6" />
             <path
-              d="M208 130 C206 104, 224 94, 242 96 C258 98, 266 112, 261 128 C253 118, 240 114, 225 116 C216 117, 211 123, 208 130 Z"
+              d="M208 126 C206 100, 224 90, 242 92 C258 94, 266 108, 261 124 C253 114, 240 110, 225 112 C216 113, 211 119, 208 126 Z"
               fill="#242B28"
             />
-            {/* Calm Happy Facial Expression */}
             <path
-              d="M224 128 C226 125, 230 125, 232 128"
+              d="M224 124 C226 121, 230 121, 232 124"
               stroke="#242B28"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
             <path
-              d="M240 128 C242 125, 246 125, 248 128"
+              d="M240 124 C242 121, 246 121, 248 124"
               stroke="#242B28"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
             <path
-              d="M229 140 C233 145, 241 145, 245 140"
+              d="M229 136 C233 141, 241 141, 245 136"
               stroke="#242B28"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
-            {/* Rosy Happy Cheeks */}
-            <circle cx="220" cy="135" r="3.2" fill={theme.accentSecondary} opacity="0.45" />
-            <circle cx="251" cy="135" r="3.2" fill={theme.accentSecondary} opacity="0.45" />
           </g>
 
-          {/* Clean Minimalist Laptop on Desk */}
+          {/* Minimalist Laptop on Desk */}
           <g>
             <rect
               x="182"
-              y="220"
+              y="216"
               width="106"
               height="68"
               rx="10"
@@ -1781,26 +1609,23 @@ const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
             />
             <rect
               x="188"
-              y="226"
+              y="222"
               width="94"
               height="56"
               rx="6"
               fill={theme.surface}
               opacity="0.14"
             />
-            {/* Glowing Calm Lotus / Node Icon on Laptop Lid */}
-            <circle cx="235" cy="254" r="11" fill={theme.accentSecondarySoft} />
-            <circle cx="235" cy="254" r="5" fill={theme.accentSecondary} />
-            {/* Laptop Base */}
-            <rect x="166" y="288" width="138" height="8" rx="4" fill={theme.border} />
+            <circle cx="235" cy="250" r="11" fill={theme.accentSecondarySoft} />
+            <circle cx="235" cy="250" r="5" fill={theme.accentSecondary} />
+            <rect x="166" y="284" width="138" height="8" rx="4" fill={theme.border} />
           </g>
 
-          {/* Interactive Warm Cup of Assam Tea / Matcha on Right of Desk */}
-          <g onClick={handleSipTea} className="cursor-pointer">
-            <title>Click to brew fresh Assam tea</title>
+          {/* Cup of Assam Tea on Right of Desk */}
+          <g>
             <rect
               x="342"
-              y="262"
+              y="258"
               width="34"
               height="34"
               rx="9"
@@ -1809,107 +1634,51 @@ const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
               strokeWidth="2"
             />
             <path
-              d="M376 270 C384 270, 384 286, 376 286"
+              d="M376 266 C384 266, 384 282, 376 282"
               stroke={theme.accentTertiary}
               strokeWidth="2.2"
               strokeLinecap="round"
             />
-            {/* Gentle Steam Waves */}
-            <motion.path
-              d="M353 252 C351 246, 357 244, 355 238"
+            <path
+              d="M353 248 C351 242, 357 240, 355 234"
               stroke={theme.accentSecondary}
-              strokeWidth={teaSteaming ? '2.8' : '2'}
+              strokeWidth="2"
               strokeLinecap="round"
-              animate={{ y: [-1, -4, -1], opacity: [0.55, 0.95, 0.55] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              opacity="0.65"
             />
-            <motion.path
-              d="M364 254 C362 248, 368 246, 366 240"
+            <path
+              d="M364 250 C362 244, 368 242, 366 236"
               stroke={theme.accentSecondary}
-              strokeWidth={teaSteaming ? '2.8' : '2'}
+              strokeWidth="2"
               strokeLinecap="round"
-              animate={{ y: [-1, -5, -1], opacity: [0.45, 0.9, 0.45] }}
-              transition={{ duration: 2.7, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+              opacity="0.55"
             />
-            {teaSteaming && (
-              <circle cx="359" cy="225" r="5" fill={theme.accentSecondary} />
-            )}
           </g>
 
-          {/* Warm Wooden Desk Surface Line */}
+          {/* Wooden Desk Surface Line */}
           <line
             x1="36"
-            y1="297"
+            y1="293"
             x2="424"
-            y2="297"
+            y2="293"
             stroke={theme.textPrimary}
             strokeWidth="3"
             strokeLinecap="round"
-            opacity="0.22"
+            opacity="0.2"
           />
         </svg>
 
-        {/* Interactive Toolbar Chips Inside Illustration Card */}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleToggleLamp}
-              style={{
-                backgroundColor: lampWarmth ? theme.accentSecondarySoft : theme.bgPrimary,
-                color: lampWarmth ? theme.accentSecondary : theme.textMuted,
-                borderColor: theme.border
-              }}
-              className="px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer hover:scale-105"
-            >
-              {isNight ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-              <span>{lampWarmth ? (isNight ? 'Starlight On' : 'Sunbeam On') : 'Soft Shade'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleWaterPlant}
-              style={{
-                backgroundColor: theme.accentPrimarySoft,
-                color: theme.accentPrimary,
-                borderColor: theme.border
-              }}
-              className="px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer hover:scale-105"
-            >
-              <Sprout className="w-3 h-3" />
-              <span>Nurture Plant ({plantSprouts}/3)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSipTea}
-              style={{
-                backgroundColor: theme.accentTertiarySoft,
-                color: theme.accentTertiary,
-                borderColor: theme.border
-              }}
-              className="px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer hover:scale-105"
-            >
-              <Coffee className="w-3 h-3" />
-              <span>Brew Tea</span>
-            </button>
-          </div>
-
-          <span style={{ color: theme.textMuted }} className="font-mono text-[11px]">
-            Tezpur, Assam
-          </span>
-        </div>
-
-        {/* Gentle Micro-Toast Inside Illustration */}
+        {/* Clean Static Atmosphere Caption */}
         <div
           style={{
             backgroundColor: theme.bgPrimary,
             borderColor: theme.border,
             color: theme.textMuted
           }}
-          className="mt-2.5 px-3.5 py-2 rounded-2xl border text-[11px] flex items-center justify-between gap-2"
+          className="mt-2 px-3.5 py-2 rounded-2xl border text-[11px] flex items-center justify-between gap-2"
         >
-          <span className="truncate">{microToast}</span>
+          <span className="font-medium truncate">{theme.periodName}</span>
+          <span className="font-mono shrink-0">Tezpur, Assam</span>
         </div>
       </div>
     </div>
@@ -1917,145 +1686,7 @@ const SereneWorkspaceIllustration = ({ theme, soundEnabled, breezeMode }) => {
 };
 
 // ============================================================================
-// CORE SKILLS DATA (CATEGORIZED & CONTEXTUALIZED)
-// ============================================================================
-
-const SKILLS_GARDEN = [
-  // DevOps & Cloud
-  {
-    name: 'Linux (Ubuntu)',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Daily Driver',
-    note: 'System administration, process orchestration, permissions & shell environments'
-  },
-  {
-    name: 'Docker',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Core Containerization',
-    note: 'Containerized services, multi-stage builds & reproducible ML/Web runtimes'
-  },
-  {
-    name: 'CI/CD (GitHub Actions)',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Automated Pipelines',
-    note: 'Automated build pipelines, linting gates & reliable deployment workflows'
-  },
-  {
-    name: 'Nginx',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Edge & Proxy',
-    note: 'Reverse proxy configuration, static asset serving & load balancing'
-  },
-  {
-    name: 'Mininet & Wireshark',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Network Labs',
-    note: 'Virtual network topology simulation, packet inspection & protocol debugging'
-  },
-  {
-    name: 'Git & Bash Scripting',
-    category: 'devops',
-    tag: 'DevOps & Cloud',
-    status: 'Workflow Automation',
-    note: 'Version control workflows, automation scripts & developer tooling'
-  },
-
-  // AI / ML & Data
-  {
-    name: 'Python',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'Primary ML Stack',
-    note: 'Primary language for deep learning pipelines, data processing & automation'
-  },
-  {
-    name: 'U-Net Segmentation',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'Minor Project',
-    note: 'Encoder-decoder biomedical image segmentation for skin lesion boundaries'
-  },
-  {
-    name: 'CNNs & Deep Learning',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'Vision Models',
-    note: 'Multi-class feature extraction & malignancy classification models'
-  },
-  {
-    name: 'Dermoscopic CV Pipeline',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'OpenCV Preprocessing',
-    note: 'Hair artifact removal, illumination normalization & ROI mask generation'
-  },
-  {
-    name: 'DBSCAN & K-Means',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'Pattern Discovery',
-    note: 'Unsupervised clustering, density analysis & pattern discovery'
-  },
-  {
-    name: 'Kaggle GPU Workflows',
-    category: 'aiml',
-    tag: 'AI / ML & Data',
-    status: 'Cloud Training',
-    note: 'Cloud GPU model training, experiment tracking & dataset management'
-  },
-
-  // Full-Stack & Mobile
-  {
-    name: 'React & Tailwind CSS',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'UI Architecture',
-    note: 'Clean, accessible component architectures & responsive web portals'
-  },
-  {
-    name: 'React Native',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'Field App Client',
-    note: 'Cross-platform mobile apps engineered for offline-first field usage'
-  },
-  {
-    name: 'Node.js, Express & Fastify',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'Sync & CMS APIs',
-    note: 'High-throughput REST APIs, sync endpoints & authentication middleware'
-  },
-  {
-    name: 'TypeScript',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'Type-Safe Contracts',
-    note: 'Type-safe data contracts between mobile clients and backend sync servers'
-  },
-  {
-    name: 'SQLite (Local Outbox)',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'Offline Storage',
-    note: 'Embedded mobile persistence & offline mutation queues'
-  },
-  {
-    name: 'MySQL & MongoDB',
-    category: 'fullstack',
-    tag: 'Full-Stack & Mobile',
-    status: 'Cloud Persistence',
-    note: 'Relational & document stores for CMS platforms and cloud state'
-  }
-];
-
-// ============================================================================
-// CLEAN, TACTILE PROJECT SANDBOXES (ZERO AI CLUTTER, ULTRA-SMOOTH SPRINGS)
+// INTERACTIVE PROJECT PREVIEWS
 // ============================================================================
 
 // Widget 1: Interactive Dermoscopic Pipeline & Mask Overlay Explorer
@@ -2755,6 +2386,127 @@ const SereneSyncSandbox = ({ theme, soundEnabled }) => {
 };
 
 // ============================================================================
+// STRUCTURED PROJECT CATALOG & TECHNICAL STACK DATA
+// ============================================================================
+
+const PROJECTS_CATALOG = [
+  {
+    id: 'skin-lesion',
+    num: '01',
+    title: 'Skin Lesion Segmentation & Classification',
+    shortTitle: 'Skin Lesion AI',
+    role: 'MCA Minor Project • Medical CV / Deep Learning',
+    status: 'Active Research',
+    accentKey: 'primary',
+    summary:
+      'An end-to-end medical computer vision pipeline trained on dermoscopic datasets (ISIC / HAM10000), combining hair-artifact removal with U-Net boundary segmentation and multi-class CNN classification.',
+    highlights: [
+      'Automated preprocessing with morphological black-hat filtering and OpenCV inpainting for clean dermoscopic frames.',
+      'Pixel-level lesion mask generation via U-Net followed by malignancy classification on Kaggle GPU workflows.'
+    ],
+    stack: ['Python', 'U-Net', 'CNNs', 'OpenCV', 'ISIC / HAM10000', 'Kaggle GPU'],
+    links: [{ label: 'Source & Notes', href: '#projects' }]
+  },
+  {
+    id: 'art-school',
+    num: '02',
+    title: 'Krishnapriya Artistry — Art & Craft School Platform',
+    shortTitle: 'Art & Craft School Platform',
+    role: 'Full-Stack Web App • Public Site + Admin CMS',
+    status: 'Public View 95% Ready',
+    accentKey: 'secondary',
+    summary:
+      'A full-stack web platform for an Art & Craft institution, pairing a responsive public showcase for courses and exhibitions with an internal Admin Studio CMS.',
+    highlights: [
+      'Public portal with structured art programs, workshop schedules, student exhibition galleries, and inquiry flows.',
+      'Role-based Admin CMS (in development) enabling staff to publish workshops and manage enrollments without code edits.'
+    ],
+    stack: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'MySQL / MongoDB', 'Nginx'],
+    links: [
+      { label: 'Public Preview', href: '#projects' },
+      { label: 'Repository', href: '#projects' }
+    ]
+  },
+  {
+    id: 'offline-field',
+    num: '03',
+    title: 'Offline-First Field Platform',
+    shortTitle: 'Offline-First Field Platform',
+    role: 'React Native Group Project • Sync Engine & DevOps Lead',
+    status: 'Architecture & Sync Dev',
+    accentKey: 'tertiary',
+    summary:
+      'A 3-person React Native mobile platform for field teams in low- or zero-connectivity regions, where I own the Local-to-Server Sync Engine and DevOps pipeline.',
+    highlights: [
+      'SQLite local outbox queue, optimistic UI mutations, delta batching, and deterministic conflict resolution with retry backoff.',
+      'Dockerized Fastify/Node sync APIs, GitHub Actions CI/CD gates, and staging observability.'
+    ],
+    stack: [
+      'React Native',
+      'TypeScript',
+      'SQLite Outbox',
+      'Delta Sync',
+      'Docker',
+      'GitHub Actions',
+      'Fastify'
+    ],
+    links: [
+      { label: 'Sync Architecture', href: '#projects' },
+      { label: 'Repository', href: '#projects' }
+    ]
+  }
+];
+
+const STACK_GROUPS = [
+  {
+    id: 'devops',
+    label: 'DevOps & Cloud',
+    icon: Terminal,
+    accentKey: 'primary',
+    description: 'Reproducible runtimes, automated CI/CD, and network-level visibility.',
+    items: [
+      'Linux (Ubuntu)',
+      'Docker',
+      'GitHub Actions CI/CD',
+      'Nginx',
+      'Mininet & Wireshark',
+      'Git & Bash Scripting'
+    ]
+  },
+  {
+    id: 'aiml',
+    label: 'AI / ML & Vision',
+    icon: BrainCircuit,
+    accentKey: 'secondary',
+    description: 'Medical image segmentation, CNN classification, and data pipelines.',
+    items: [
+      'Python',
+      'U-Net Segmentation',
+      'CNNs & Deep Learning',
+      'OpenCV Preprocessing',
+      'DBSCAN & K-Means',
+      'Kaggle GPU Workflows'
+    ]
+  },
+  {
+    id: 'fullstack',
+    label: 'Full-Stack & Mobile',
+    icon: Layers,
+    accentKey: 'tertiary',
+    description: 'Offline-first mobile clients, sync APIs, and responsive web portals.',
+    items: [
+      'React & Tailwind CSS',
+      'React Native',
+      'TypeScript',
+      'Node.js & Fastify',
+      'Express',
+      'SQLite Outbox',
+      'MySQL & MongoDB'
+    ]
+  }
+];
+
+// ============================================================================
 // MAIN PORTFOLIO APPLICATION
 // ============================================================================
 
@@ -2763,13 +2515,11 @@ export default function App() {
   const [liveDate, setLiveDate] = useState(() => new Date());
   const [autoTimeSync, setAutoTimeSync] = useState(true);
   const [manualMoodKey, setManualMoodKey] = useState('matcha');
-  const [simulatedHour, setSimulatedHour] = useState(null); // null = use real device time
+  const [simulatedHour, setSimulatedHour] = useState(null);
 
-  // Breeze, Living Creatures & Ambient Controls
+  // Ambient Breeze & Audio Controls
   const [breezeMode, setBreezeMode] = useState('gentle'); // 'gentle' | 'zephyr' | 'still'
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [summonTrigger, setSummonTrigger] = useState(0);
-  const [creatureStatusToast, setCreatureStatusToast] = useState('');
 
   // Navigation & UI Popovers
   const [activeNav, setActiveNav] = useState('top');
@@ -2777,13 +2527,12 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
 
-  // Joy & Kindness Micro-Interactions
-  const [joyCount, setJoyCount] = useState(142);
-  const [joyBursts, setJoyBursts] = useState([]);
-  const [kindnessIndex, setKindnessIndex] = useState(0);
+  // Interactive Project Catalog State
+  const [selectedProjectId, setSelectedProjectId] = useState('skin-lesion');
+  const [projectViewTab, setProjectViewTab] = useState('overview'); // 'overview' | 'preview'
 
-  // Skill Filter & Contact Form
-  const [skillFilter, setSkillFilter] = useState('all');
+  // Stack Filter & Contact Form
+  const [stackFilter, setStackFilter] = useState('all');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [contactState, setContactState] = useState({
     name: '',
@@ -2803,11 +2552,9 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Compute current effective hour (either live device time or Time-Travel slider preview)
   const deviceHourFloat = liveDate.getHours() + liveDate.getMinutes() / 60;
   const effectiveHourFloat = simulatedHour !== null ? simulatedHour : deviceHourFloat;
 
-  // Determine active mood key seamlessly
   const activeMoodKey = useMemo(() => {
     if (autoTimeSync) {
       return getMoodKeyForHour(effectiveHourFloat);
@@ -2818,7 +2565,6 @@ export default function App() {
   const theme = MOOD_THEMES[activeMoodKey] || MOOD_THEMES.matcha;
   const seasonMeta = useMemo(() => getSeasonMetadata(liveDate), [liveDate]);
 
-  // Formatted date & time strings for live atmospheric badge
   const formattedDateStr = useMemo(() => {
     return liveDate.toLocaleDateString('en-US', {
       month: 'short',
@@ -2836,11 +2582,11 @@ export default function App() {
     });
   }, [liveDate, simulatedHour]);
 
-  // Track active section smoothly on scroll
+  // Track active section on scroll
   useEffect(() => {
-    const sectionIds = ['top', 'philosophy', 'projects', 'skills', 'contact'];
+    const sectionIds = ['top', 'focus', 'projects', 'stack', 'contact'];
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 240;
+      const scrollPos = window.scrollY + 220;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
         if (el && el.offsetTop <= scrollPos) {
@@ -2864,10 +2610,23 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const visibleSkills =
-    skillFilter === 'all'
-      ? SKILLS_GARDEN
-      : SKILLS_GARDEN.filter((s) => s.category === skillFilter);
+  const getAccentPair = (key) => {
+    if (key === 'secondary') {
+      return { fg: theme.accentSecondary, bg: theme.accentSecondarySoft };
+    }
+    if (key === 'tertiary') {
+      return { fg: theme.accentTertiary, bg: theme.accentTertiarySoft };
+    }
+    return { fg: theme.accentPrimary, bg: theme.accentPrimarySoft };
+  };
+
+  const selectedProject =
+    PROJECTS_CATALOG.find((p) => p.id === selectedProjectId) || PROJECTS_CATALOG[0];
+
+  const visibleStackGroups =
+    stackFilter === 'all'
+      ? STACK_GROUPS
+      : STACK_GROUPS.filter((g) => g.id === stackFilter);
 
   const handleCycleBreeze = () => {
     const order = ['gentle', 'zephyr', 'still'];
@@ -2876,65 +2635,11 @@ export default function App() {
     playSereneChime(soundEnabled, 'breeze');
   };
 
-  const handleSummonCreature = () => {
-    if (breezeMode === 'still') {
-      setBreezeMode('gentle');
-    }
-    setSummonTrigger((prev) => prev + 1);
-    playCreatureSound(soundEnabled, theme.creatureType || 'bird');
-    setCreatureStatusToast(`Called a ${theme.creatureName}! Click flying creatures to hear them.`);
-    setTimeout(() => setCreatureStatusToast(''), 3500);
-  };
-
-  const handleCreatureNote = (cType) => {
-    const messages = {
-      bird: '🐦 Morning songbird chirped a cheerful melody!',
-      mejiro: '🌸 Sakura Mejiro sang among the cherry blossoms!',
-      bat: '🦇 Nocturnal bat sent a friendly ultrasonic sonar ping!',
-      owl: '🦉 Cozy night owl hooted softly from the pine branch!',
-      butterfly: '🦋 Swallowtail butterfly chimed a golden harp arpeggio!',
-      dragonfly: '🎐 Amber dragonfly zipped across the golden hour breeze!',
-      moth: '🌙 Twilight luna moth chimed a dreamy celesta bell!',
-      sun: '☀️ Morning sun radiated a warm harmonic chord!'
-    };
-    setCreatureStatusToast(messages[cType] || '✨ Nature responded!');
-    setTimeout(() => setCreatureStatusToast(''), 3400);
-  };
-
-  const handleSparkJoy = () => {
-    setJoyCount((prev) => prev + 1);
-    playSereneChime(soundEnabled, 'chime');
-    const burstId = Date.now() + Math.random();
-    setJoyBursts((prev) => [...prev, burstId]);
-    setTimeout(() => {
-      setJoyBursts((prev) => prev.filter((id) => id !== burstId));
-    }, 1100);
-  };
-
-  const handleCycleKindness = () => {
-    setKindnessIndex((prev) => (prev + 1) % KINDNESS_NOTES.length);
-    playSereneChime(soundEnabled, 'spark');
-  };
-
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText('reetik.devops@portfolio.dev');
     setCopiedEmail(true);
     playSereneChime(soundEnabled, 'spark');
     setTimeout(() => setCopiedEmail(false), 2500);
-  };
-
-  const handleQuickTemplateNote = (templateType) => {
-    playSereneChime(soundEnabled, 'spark');
-    const sender = contactState.name.trim() || 'there';
-    const templates = {
-      devops: `Hi Reetik! I came across your portfolio and loved your calm approach to DevOps, Docker containerization, and GitHub Actions CI/CD. Would love to connect regarding an engineering opportunity.`,
-      sync: `Hi Reetik! Your work on the Local-to-Server SQLite Sync Engine for the Offline-First Field Platform caught my eye. Let's chat about distributed mobile architecture!`,
-      aiml: `Hi Reetik! Really impressed by your U-Net Skin Lesion Segmentation & CNN classification pipeline. Would love to exchange notes on medical computer vision workflows.`
-    };
-    setContactState((prev) => ({
-      ...prev,
-      message: templates[templateType] || templates.devops
-    }));
   };
 
   const handleContactSubmit = (e) => {
@@ -2953,10 +2658,10 @@ export default function App() {
   };
 
   const navItems = [
-    { id: 'top', label: 'Home' },
-    { id: 'philosophy', label: 'Mindset' },
-    { id: 'projects', label: 'Projects (3)' },
-    { id: 'skills', label: 'Skill Garden' },
+    { id: 'top', label: 'Overview' },
+    { id: 'focus', label: 'Focus' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'stack', label: 'Stack' },
     { id: 'contact', label: 'Contact' }
   ];
 
@@ -2965,7 +2670,7 @@ export default function App() {
       ? 'Gentle Breeze'
       : breezeMode === 'zephyr'
       ? 'Autumn Zephyr'
-      : 'Calm & Still';
+      : 'Still';
 
   return (
     <div
@@ -2975,7 +2680,7 @@ export default function App() {
       }}
       className="min-h-screen relative transition-colors duration-700 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-950"
     >
-      {/* Load Harmonious Rounded Sans & Monospace Fonts */}
+      {/* Typography */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         html {
@@ -2989,60 +2694,50 @@ export default function App() {
         }
       `}</style>
 
-      {/* =====================================================================
-          60FPS AMBIENT CALM BREEZE, BLOSSOMS & INTERACTIVE CREATURES LAYER
-      ===================================================================== */}
+      {/* Ambient Canvas & Creatures */}
       <CalmBreezeCanvas theme={theme} breezeMode={breezeMode} />
       <InteractiveCreaturesLayer
         theme={theme}
         soundEnabled={soundEnabled}
         breezeMode={breezeMode}
-        summonTrigger={summonTrigger}
-        onCreatureNote={handleCreatureNote}
       />
 
       {/* =====================================================================
-          FLOATING GLASSMORPHIC PILL NAVBAR (TIME-SYNCED & BUTTER-SMOOTH)
+          SLIM FLOATING PILL NAVBAR
       ===================================================================== */}
       <header className="sticky top-4 z-50 px-3 sm:px-6 pointer-events-none">
-        <div className="max-w-5xl mx-auto flex items-center justify-center">
+        <div className="max-w-5xl mx-auto">
           <div
             style={{
-              backgroundColor: theme.isDark ? 'rgba(35, 49, 45, 0.86)' : 'rgba(255, 255, 255, 0.86)',
+              backgroundColor: theme.isDark
+                ? 'rgba(35, 49, 45, 0.88)'
+                : 'rgba(255, 255, 255, 0.88)',
               borderColor: theme.border
             }}
-            className="pointer-events-auto w-full rounded-full backdrop-blur-md border ring-1 ring-black/5 shadow-sm px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-colors duration-700"
+            className="pointer-events-auto w-full rounded-full backdrop-blur-md border ring-1 ring-black/5 shadow-sm px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 transition-colors duration-700"
           >
-            {/* Brand Identity Pill */}
+            {/* Brand */}
             <a
               href="#top"
               onClick={() => setActiveNav('top')}
-              className="flex items-center gap-2.5 pl-1 pr-2 py-0.5 rounded-full group shrink-0"
+              className="flex items-center gap-2.5 pl-0.5 pr-2 py-0.5 rounded-full shrink-0"
             >
               <div
                 style={{
                   backgroundColor: theme.accentPrimarySoft,
                   color: theme.accentPrimary
                 }}
-                className="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-xs shadow-2xs transition-transform duration-300 group-hover:scale-105"
+                className="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-xs"
               >
                 RS
               </div>
-              <div className="hidden sm:block">
-                <span className="font-bold text-sm tracking-tight block leading-tight">
-                  Reetik Sil
-                </span>
-                <span
-                  style={{ color: theme.textMuted }}
-                  className="text-[10px] font-medium block leading-none"
-                >
-                  DevOps &amp; AI/ML
-                </span>
-              </div>
+              <span className="hidden sm:inline font-bold text-sm tracking-tight">
+                Reetik Sil
+              </span>
             </a>
 
-            {/* Desktop Sliding Pill Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-0.5 p-1 rounded-full">
+            {/* Desktop Nav Links */}
+            <nav className="hidden md:flex items-center gap-0.5">
               {navItems.map((item) => {
                 const isActive = activeNav === item.id;
                 return (
@@ -3051,35 +2746,27 @@ export default function App() {
                     href={`#${item.id}`}
                     onClick={() => setActiveNav(item.id)}
                     style={{
-                      color: isActive ? theme.textPrimary : theme.textMuted
+                      color: isActive ? theme.accentPrimary : theme.textMuted
                     }}
-                    className="relative px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5"
+                    className="relative px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
                   >
                     {isActive && (
                       <motion.span
                         layoutId="activeNavPill"
                         transition={SMOOTH_SPRING}
-                        style={{
-                          backgroundColor: theme.accentPrimarySoft
-                        }}
+                        style={{ backgroundColor: theme.accentPrimarySoft }}
                         className="absolute inset-0 rounded-full -z-10"
                       />
                     )}
-                    <span
-                      style={{
-                        color: isActive ? theme.accentPrimary : undefined
-                      }}
-                    >
-                      {item.label}
-                    </span>
+                    {item.label}
                   </a>
                 );
               })}
             </nav>
 
-            {/* Right Controls: Time-Synced Mood Popover, Breeze Toggle, Audio & Resume */}
+            {/* Right Controls: Theme/Time Switcher, Breeze/Audio, Resume */}
             <div className="flex items-center gap-1.5 shrink-0">
-              {/* Time-Synced Mood & Atmosphere Popover Button */}
+              {/* Time-Synced Mood Popover */}
               <div className="relative" ref={moodPopoverRef}>
                 <button
                   type="button"
@@ -3089,15 +2776,15 @@ export default function App() {
                     borderColor: theme.border,
                     color: theme.textPrimary
                   }}
-                  className="px-3 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-2 hover:shadow-2xs transition cursor-pointer"
-                  title="Time-Synced Mood & Atmosphere Settings"
+                  className="px-2.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  title="Switch theme or preview time of day"
                 >
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: theme.swatch }}
                   />
-                  <span className="hidden md:inline truncate max-w-[130px]">
-                    {autoTimeSync ? `Auto • ${ formattedTimeStr }` : theme.label.split(' ')[0]}
+                  <span className="hidden sm:inline truncate max-w-[115px]">
+                    {autoTimeSync ? formattedTimeStr : theme.label.split(' ')[0]}
                   </span>
                   <ChevronDown className="w-3 h-3 opacity-60" />
                 </button>
@@ -3116,7 +2803,6 @@ export default function App() {
                       }}
                       className="absolute right-0 mt-2.5 w-80 rounded-3xl border ring-1 ring-black/10 shadow-xl p-3.5 z-50 space-y-3"
                     >
-                      {/* Live Device Date/Time Header & Auto-Sync Toggle */}
                       <div
                         style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
                         className="p-3 rounded-2xl border space-y-2"
@@ -3142,7 +2828,7 @@ export default function App() {
                             }}
                             className="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition cursor-pointer"
                           >
-                            {autoTimeSync ? 'Auto Sync ON' : 'Manual'}
+                            {autoTimeSync ? 'Auto ON' : 'Manual'}
                           </button>
                         </div>
 
@@ -3158,11 +2844,10 @@ export default function App() {
                           </span>
                         </div>
 
-                        {/* Time-Travel Preview Slider */}
                         <div className="pt-1 space-y-1">
                           <div className="flex items-center justify-between text-[10px]">
                             <span style={{ color: theme.textMuted }}>
-                              Time-Travel Preview Slider:
+                              Time-Travel Preview:
                             </span>
                             {simulatedHour !== null && (
                               <button
@@ -3186,14 +2871,13 @@ export default function App() {
                             value={effectiveHourFloat}
                             onChange={(e) => {
                               setAutoTimeSync(true);
-                              setSimulatedHour( parseFloat(e.target.value) );
+                              setSimulatedHour(parseFloat(e.target.value));
                             }}
                             className="w-full accent-emerald-600 cursor-pointer h-1.5 rounded-lg"
                           />
                         </div>
                       </div>
 
-                      {/* 6 Moods Selector List */}
                       <div className="space-y-1 max-h-60 overflow-y-auto pr-0.5">
                         <div
                           style={{ color: theme.textMuted }}
@@ -3225,8 +2909,8 @@ export default function App() {
                                   style={{ backgroundColor: m.swatch }}
                                 />
                                 <div className="min-w-0">
-                                  <div className="font-semibold leading-tight flex items-center gap-1.5">
-                                    <span className="truncate">{m.label}</span>
+                                  <div className="font-semibold leading-tight truncate">
+                                    {m.label}
                                   </div>
                                   <div
                                     style={{ color: theme.textMuted }}
@@ -3246,7 +2930,7 @@ export default function App() {
                 </AnimatePresence>
               </div>
 
-              {/* Breeze & Floating Leaves Intensity Toggle */}
+              {/* Subtle Breeze Toggle */}
               <button
                 type="button"
                 onClick={handleCycleBreeze}
@@ -3256,14 +2940,14 @@ export default function App() {
                   color: breezeMode !== 'still' ? theme.accentPrimary : theme.textMuted,
                   borderColor: theme.border
                 }}
-                className="px-2.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer hover:scale-105"
-                title={`Breeze Animation: ${breezeLabel} (Click to cycle Gentle / Zephyr / Still)`}
+                className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer"
+                title={`Ambient Breeze: ${breezeLabel}`}
+                aria-label={`Ambient Breeze: ${breezeLabel}`}
               >
                 <Wind className="w-3.5 h-3.5" />
-                <span className="hidden xl:inline text-[11px]">{breezeLabel.split(' ')[0]}</span>
               </button>
 
-              {/* Subtle Interactive Serene Chime Button */}
+              {/* Subtle Audio Toggle */}
               <button
                 type="button"
                 onClick={() => {
@@ -3276,12 +2960,9 @@ export default function App() {
                   color: soundEnabled ? theme.accentSecondary : theme.textMuted,
                   borderColor: theme.border
                 }}
-                className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer hover:scale-105"
-                title={
-                  soundEnabled
-                    ? 'Serene UI Chimes On (Click to mute)'
-                    : 'Serene UI Chimes Muted (Click to enable)'
-                }
+                className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer"
+                title={soundEnabled ? 'Mute UI chimes' : 'Enable UI chimes'}
+                aria-label={soundEnabled ? 'Mute UI chimes' : 'Enable UI chimes'}
               >
                 {soundEnabled ? (
                   <Volume2 className="w-3.5 h-3.5" />
@@ -3290,7 +2971,7 @@ export default function App() {
                 )}
               </button>
 
-              {/* Clean Pill Resume CTA */}
+              {/* Resume Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -3301,13 +2982,13 @@ export default function App() {
                   backgroundColor: theme.accentPrimary,
                   color: theme.isDark ? '#141E1B' : '#FFFFFF'
                 }}
-                className="hidden sm:flex px-4 py-1.5 rounded-full text-xs font-semibold items-center gap-1.5 shadow-2xs hover:opacity-95 transition cursor-pointer"
+                className="hidden sm:flex px-3.5 py-1.5 rounded-full text-xs font-semibold items-center gap-1.5 hover:opacity-95 transition cursor-pointer"
               >
                 <span>Resume</span>
                 <Download className="w-3 h-3" />
               </button>
 
-              {/* Mobile Drawer Toggle */}
+              {/* Mobile Menu Toggle */}
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(!mobileNavOpen)}
@@ -3315,7 +2996,7 @@ export default function App() {
                   backgroundColor: theme.bgPrimary,
                   borderColor: theme.border
                 }}
-                className="lg:hidden p-2 rounded-full border cursor-pointer"
+                className="md:hidden p-2 rounded-full border cursor-pointer"
                 aria-label="Toggle Menu"
               >
                 {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -3324,7 +3005,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Smooth Collapsible Floating Mobile Menu Drawer */}
+        {/* Mobile Menu Drawer */}
         <AnimatePresence>
           {mobileNavOpen && (
             <motion.div
@@ -3336,7 +3017,7 @@ export default function App() {
                 backgroundColor: theme.surfaceElevated,
                 borderColor: theme.border
               }}
-              className="pointer-events-auto lg:hidden max-w-md mx-auto mt-2 rounded-3xl backdrop-blur-md border ring-1 ring-black/5 shadow-lg p-5 space-y-4"
+              className="pointer-events-auto md:hidden max-w-md mx-auto mt-2 rounded-3xl backdrop-blur-md border ring-1 ring-black/5 shadow-lg p-5 space-y-4"
             >
               <div className="grid grid-cols-2 gap-2">
                 {navItems.map((item) => {
@@ -3354,9 +3035,9 @@ export default function App() {
                         color: active ? theme.accentPrimary : theme.textPrimary,
                         borderColor: theme.border
                       }}
-                      className="px-3.5 py-2.5 rounded-2xl border text-xs font-semibold flex items-center gap-1.5"
+                      className="px-3.5 py-2.5 rounded-2xl border text-xs font-semibold"
                     >
-                      <span>{item.label}</span>
+                      {item.label}
                     </a>
                   );
                 })}
@@ -3383,22 +3064,21 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          HERO SECTION (BREATHING ROOM, CALM TYPOGRAPHY & INTERACTIVE WORKSPACE)
+          ASYMMETRIC SPLIT HERO SECTION
       ===================================================================== */}
       <section
         id="top"
-        className="relative z-20 pt-10 pb-16 sm:pt-14 sm:pb-20 max-w-6xl mx-auto px-4 sm:px-8"
+        className="relative z-20 pt-10 pb-14 sm:pt-16 sm:pb-20 max-w-6xl mx-auto px-4 sm:px-8"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Hero Content Column */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Editorial Column */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GENTLE_SPRING}
             className="lg:col-span-7 space-y-6"
           >
-            {/* Live Time-Synced Atmosphere Pill, Ecosystem Badge & Kindness Note */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMoodPopoverOpen(true)}
@@ -3406,52 +3086,29 @@ export default function App() {
                   backgroundColor: theme.accentPrimarySoft,
                   color: theme.accentPrimary
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold hover:opacity-90 transition cursor-pointer"
-                title="Click to switch between the 6 living ecosystems or preview different hours"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold cursor-pointer hover:opacity-90 transition"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{ backgroundColor: theme.accentPrimary }}
+                />
                 <span>
-                  {formattedDateStr} • {formattedTimeStr} • {theme.ecosystemBadge}
+                  {theme.label} • {formattedTimeStr}
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleSummonCreature}
-                style={{
-                  backgroundColor: theme.accentSecondarySoft,
-                  color: theme.accentSecondary
-                }}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 hover:scale-105 transition cursor-pointer"
-                title={`Summon another ${theme.creatureName} and hear its sound`}
-              >
-                <span>{theme.creatureEmoji}</span>
-                <span>Call {theme.creatureName.split(' ').pop()}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCycleKindness}
-                style={{
-                  backgroundColor: theme.surface,
-                  borderColor: theme.border,
-                  color: theme.textMuted
-                }}
-                className="px-3.5 py-1.5 rounded-full border ring-1 ring-black/5 text-xs font-medium flex items-center gap-1.5 hover:shadow-2xs transition cursor-pointer"
-                title="Click for another friendly note"
-              >
-                <Smile className="w-3.5 h-3.5" style={{ color: theme.accentSecondary }} />
-                <span>{creatureStatusToast || KINDNESS_NOTES[kindnessIndex]}</span>
-              </button>
+              <span style={{ color: theme.textMuted }} className="text-xs font-medium">
+                MCA Candidate • Tezpur University
+              </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[46px] font-extrabold leading-[1.16] tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.14] tracking-tight">
               Hi, I&apos;m Reetik Sil.
               <br />
               <span style={{ color: theme.accentPrimary }}>
-                Crafting calm, reliable infrastructure
+                Reliable infrastructure
               </span>{' '}
-              &amp; thoughtful intelligence.
+              &amp; applied AI.
             </h1>
 
             <p
@@ -3459,76 +3116,21 @@ export default function App() {
               className="text-base sm:text-lg leading-relaxed max-w-2xl"
             >
               I&apos;m an aspiring{' '}
-              <strong style={{ color: theme.textPrimary }}>DevOps Engineer</strong> pursuing my MCA at Tezpur University, India with a joyful curiosity for{' '}
-              <strong style={{ color: theme.textPrimary }}>AI/ML and Computer Vision</strong>. I love making complex systems feel peaceful and dependable—whether that&apos;s architecting an offline-first mobile sync engine, automating container pipelines, or segmenting medical images with deep learning.
+              <strong style={{ color: theme.textPrimary }}>DevOps Engineer</strong> pursuing my MCA in Assam, India, with hands-on work in{' '}
+              <strong style={{ color: theme.textPrimary }}>AI/ML and Computer Vision</strong>. Right now, I&apos;m focused on containerized CI/CD workflows, offline-first mobile sync engines, and dermoscopic image segmentation.
             </p>
 
-            {/* Quick Overview Pills of the 3 Current Projects */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              {[
-                {
-                  num: '01',
-                  label: 'Skin Lesion AI',
-                  sub: 'U-Net & CNN Minor Project',
-                  bg: theme.accentPrimarySoft,
-                  fg: theme.accentPrimary
-                },
-                {
-                  num: '02',
-                  label: 'Art School Portal',
-                  sub: 'Public Ready • Admin CMS',
-                  bg: theme.accentSecondarySoft,
-                  fg: theme.accentSecondary
-                },
-                {
-                  num: '03',
-                  label: 'Offline Field App',
-                  sub: 'Sync Engine & DevOps Lead',
-                  bg: theme.accentTertiarySoft,
-                  fg: theme.accentTertiary
-                }
-              ].map((pill) => (
-                <motion.a
-                  whileHover={{ y: -3 }}
-                  transition={SMOOTH_SPRING}
-                  key={pill.num}
-                  href="#projects"
-                  style={{
-                    backgroundColor: theme.surface,
-                    borderColor: theme.border
-                  }}
-                  className="p-3.5 rounded-3xl border ring-1 ring-black/5 shadow-2xs hover:shadow-md transition-shadow flex items-start gap-3 group"
-                >
-                  <span
-                    style={{ backgroundColor: pill.bg, color: pill.fg }}
-                    className="w-8 h-8 rounded-2xl font-mono text-xs font-bold flex items-center justify-center shrink-0"
-                  >
-                    {pill.num}
-                  </span>
-                  <div>
-                    <div className="text-xs font-bold flex items-center gap-1">
-                      <span>{pill.label}</span>
-                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                    <div style={{ color: theme.textMuted }} className="text-[11px] mt-0.5">
-                      {pill.sub}
-                    </div>
-                  </div>
-                </motion.a>
-              ))}
-            </div>
-
-            {/* Warm Action Buttons & Social Links */}
-            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+            {/* Primary Actions & Direct Links */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#projects"
                 style={{
                   backgroundColor: theme.accentPrimary,
                   color: theme.isDark ? '#141E1B' : '#FFFFFF'
                 }}
-                className="px-6 py-3.5 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition flex items-center gap-2"
+                className="px-5 py-3 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition flex items-center gap-2"
               >
-                <span>Explore Active Projects</span>
+                <span>Explore Projects</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
 
@@ -3539,12 +3141,12 @@ export default function App() {
                   borderColor: theme.border,
                   color: theme.textPrimary
                 }}
-                className="px-6 py-3.5 rounded-full border ring-1 ring-black/5 font-semibold text-sm hover:shadow-xs transition"
+                className="px-5 py-3 rounded-full border ring-1 ring-black/5 font-semibold text-sm hover:shadow-xs transition"
               >
-                Say Hello
+                Get in Touch
               </a>
 
-              <div className="flex items-center gap-2 ml-auto sm:ml-2">
+              <div className="flex items-center gap-2 sm:ml-2">
                 {[
                   { icon: Github, label: 'GitHub', href: '#projects' },
                   { icon: Linkedin, label: 'LinkedIn', href: '#contact' },
@@ -3556,12 +3158,13 @@ export default function App() {
                       key={s.label}
                       href={s.href}
                       title={s.label}
+                      aria-label={s.label}
                       style={{
                         backgroundColor: theme.surface,
                         borderColor: theme.border,
                         color: theme.textPrimary
                       }}
-                      className="w-11 h-11 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:scale-105 transition-transform shadow-2xs"
+                      className="w-10 h-10 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:opacity-80 transition"
                     >
                       <IconComp className="w-4 h-4" />
                     </a>
@@ -3569,275 +3172,136 @@ export default function App() {
                 })}
               </div>
             </div>
+
+            {/* Clean Editorial Project Quick-Jump Strip */}
+            <div
+              style={{ borderColor: theme.border }}
+              className="pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-4"
+            >
+              {PROJECTS_CATALOG.map((p) => {
+                const accent = getAccentPair(p.accentKey);
+                return (
+                  <a
+                    key={p.id}
+                    href="#projects"
+                    onClick={() => {
+                      setSelectedProjectId(p.id);
+                      setProjectViewTab('overview');
+                    }}
+                    className="group block space-y-1"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        style={{ color: accent.fg }}
+                        className="font-mono text-xs font-bold"
+                      >
+                        {p.num}
+                      </span>
+                      <span className="text-xs font-bold group-hover:underline truncate">
+                        {p.shortTitle}
+                      </span>
+                    </div>
+                    <p style={{ color: theme.textMuted }} className="text-[11px] truncate">
+                      {p.status}
+                    </p>
+                  </a>
+                );
+              })}
+            </div>
           </motion.div>
 
-          {/* Right Interactive Illustration Column */}
+          {/* Right Serene Workspace Anchor */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={GENTLE_SPRING}
             className="lg:col-span-5"
           >
-            <SereneWorkspaceIllustration
-              theme={theme}
-              soundEnabled={soundEnabled}
-              breezeMode={breezeMode}
-            />
+            <SereneWorkspaceIllustration theme={theme} breezeMode={breezeMode} />
           </motion.div>
         </div>
       </section>
 
       {/* =====================================================================
-          "DAILY LITTLE JOYS & ATMOSPHERE" BENTO STRIP (CHEERFUL & HUMAN)
-      ===================================================================== */}
-      <section className="relative z-20 max-w-6xl mx-auto px-4 sm:px-8 pb-16">
-        <div
-          style={{
-            backgroundColor: theme.surface,
-            borderColor: theme.border
-          }}
-          className="rounded-3xl border ring-1 ring-black/5 p-4 sm:p-5 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-center transition-colors duration-700"
-        >
-          {/* Joy Item 1: Currently Brewing */}
-          <div
-            style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-            className="p-3.5 rounded-2xl border flex items-center gap-3"
-          >
-            <div
-              style={{
-                backgroundColor: theme.accentSecondarySoft,
-                color: theme.accentSecondary
-              }}
-              className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-base"
-            >
-              🍵
-            </div>
-            <div className="min-w-0">
-              <span
-                style={{ color: theme.textMuted }}
-                className="text-[10px] font-bold uppercase tracking-wider block"
-              >
-                Currently Brewing
-              </span>
-              <span className="text-xs font-bold truncate block">
-                Warm Assam Orthodox Tea
-              </span>
-            </div>
-          </div>
-
-          {/* Joy Item 2: Interactive Living Creature Companion */}
-          <button
-            type="button"
-            onClick={handleSummonCreature}
-            style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-            className="p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-left hover:scale-[1.01] transition cursor-pointer"
-            title={theme.creaturePrompt}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                style={{
-                  backgroundColor: theme.accentPrimarySoft,
-                  color: theme.accentPrimary
-                }}
-                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-base"
-              >
-                {theme.creatureEmoji}
-              </div>
-              <div className="min-w-0">
-                <span
-                  style={{ color: theme.textMuted }}
-                  className="text-[10px] font-bold uppercase tracking-wider block"
-                >
-                  Living Companion
-                </span>
-                <span className="text-xs font-bold truncate block">
-                  {theme.creatureName}
-                </span>
-              </div>
-            </div>
-            <span
-              style={{ color: theme.accentPrimary }}
-              className="text-[10px] font-mono font-semibold shrink-0"
-            >
-              + Call
-            </span>
-          </button>
-
-          {/* Joy Item 3: Interactive Breeze Mode Switcher */}
-          <button
-            type="button"
-            onClick={handleCycleBreeze}
-            style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-            className="p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-left hover:scale-[1.01] transition cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                style={{
-                  backgroundColor: theme.accentTertiarySoft,
-                  color: theme.accentTertiary
-                }}
-                className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-base"
-              >
-                🍃
-              </div>
-              <div className="min-w-0">
-                <span
-                  style={{ color: theme.textMuted }}
-                  className="text-[10px] font-bold uppercase tracking-wider block"
-                >
-                  Ambient Wind
-                </span>
-                <span className="text-xs font-bold truncate block">{breezeLabel}</span>
-              </div>
-            </div>
-            <span
-              style={{ color: theme.accentTertiary }}
-              className="text-[10px] font-mono font-semibold shrink-0"
-            >
-              Switch
-            </span>
-          </button>
-
-          {/* Joy Item 4: Interactive "Send Good Vibes" Button */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={handleSparkJoy}
-              style={{
-                backgroundColor: theme.accentPrimarySoft,
-                color: theme.accentPrimary,
-                borderColor: theme.border
-              }}
-              className="w-full p-3.5 rounded-2xl border flex items-center justify-between gap-2 hover:scale-[1.02] active:scale-[0.99] transition cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="text-base">✨</span>
-                <div className="text-left">
-                  <span className="text-xs font-bold block leading-tight">
-                    Send Good Vibes
-                  </span>
-                  <span className="text-[10px] opacity-80 block">
-                    Tap for a high-five!
-                  </span>
-                </div>
-              </div>
-              <span
-                style={{ backgroundColor: theme.surface, color: theme.accentPrimary }}
-                className="px-2.5 py-1 rounded-full font-mono text-xs font-bold shadow-2xs"
-              >
-                +{joyCount}
-              </span>
-            </button>
-
-            {/* Clean SVG Sparkle Burst */}
-            <AnimatePresence>
-              {joyBursts.map((id) => (
-                <motion.div
-                  key={id}
-                  initial={{ opacity: 1, y: 0, scale: 0.7 }}
-                  animate={{ opacity: 0, y: -42, scale: 1.15 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, ease: 'easeOut' }}
-                  className="pointer-events-none absolute -top-3 right-6 flex items-center gap-1 text-xs font-bold"
-                  style={{ color: theme.accentSecondary }}
-                >
-                  <span>✨</span>
-                  <span>+1 Joy!</span>
-                  <span>🍃</span>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          PHILOSOPHY / DEVOPS + AI MINDSET (3 AIRY CARDS)
+          CURRENTLY FOCUSED ON (EDITORIAL 3-COLUMN STRIP)
       ===================================================================== */}
       <section
-        id="philosophy"
+        id="focus"
         style={{ backgroundColor: theme.bgSecondary, borderColor: theme.border }}
-        className="relative z-20 py-20 border-y transition-colors duration-700"
+        className="relative z-20 py-14 border-y transition-colors duration-700"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-8">
-          <div className="max-w-2xl mb-12 space-y-2">
-            <span
-              style={{ color: theme.accentPrimary }}
-              className="text-xs font-semibold uppercase tracking-wider"
-            >
-              Engineering Philosophy
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
-              Where DevOps reliability meets AI/ML curiosity
-            </h2>
-            <p style={{ color: theme.textMuted }} className="text-sm sm:text-base">
-              Good infrastructure should feel like a calm morning breeze—quietly automating the repetitive so teams and models can thrive.
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+            <div>
+              <span
+                style={{ color: theme.accentPrimary }}
+                className="text-xs font-semibold uppercase tracking-wider"
+              >
+                Currently Focused On
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
+                Systems, Sync &amp; Applied Vision
+              </h2>
+            </div>
+            <p style={{ color: theme.textMuted }} className="text-xs sm:text-sm max-w-md">
+              Building dependable infrastructure and practical ML pipelines across three active areas.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
                 icon: ShieldCheck,
-                title: 'Calm, Automated Operations',
-                badge: 'DevOps Goal',
-                accent: theme.accentPrimary,
-                softBg: theme.accentPrimarySoft,
-                desc: 'From Dockerizing services to setting up GitHub Actions CI/CD and Nginx reverse proxies, I focus on repeatable deployments that eliminate last-minute stress.'
+                title: 'DevOps & Automation',
+                tag: 'Infrastructure',
+                accentKey: 'primary',
+                desc: 'Containerizing services with Docker, automating CI/CD gates in GitHub Actions, and configuring Nginx reverse proxies on Ubuntu.'
               },
               {
                 icon: RefreshCw,
-                title: 'Resilient Offline-First Sync',
-                badge: 'Distributed Systems',
-                accent: theme.accentTertiary,
-                softBg: theme.accentTertiarySoft,
-                desc: 'Real-world field networks drop out. I design SQLite outbox queues, delta synchronization pipelines, and deterministic conflict resolution so no user data is ever lost.'
+                title: 'Offline-First Sync',
+                tag: 'Distributed Mobile',
+                accentKey: 'tertiary',
+                desc: 'Designing SQLite outbox queues, delta batching, and deterministic conflict resolution so field apps stay reliable without connectivity.'
               },
               {
                 icon: BrainCircuit,
-                title: 'Applied Computer Vision & ML',
-                badge: 'AI/ML Exploration',
-                accent: theme.accentSecondary,
-                softBg: theme.accentSecondarySoft,
-                desc: 'Exploring medical imaging with U-Net lesion segmentation and CNN classification teaches me how data quality, GPU workflows, and model pipelines come together.'
+                title: 'Applied Medical CV',
+                tag: 'Deep Learning',
+                accentKey: 'secondary',
+                desc: 'Combining OpenCV artifact removal, U-Net lesion segmentation, and CNN classification on dermoscopic datasets.'
               }
-            ].map((card, i) => {
-              const IconComp = card.icon;
+            ].map((item) => {
+              const IconComp = item.icon;
+              const accent = getAccentPair(item.accentKey);
               return (
-                <motion.div
-                  key={card.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -4 }}
-                  viewport={{ once: true }}
-                  transition={{ ...SMOOTH_SPRING, delay: i * 0.08 }}
+                <div
+                  key={item.title}
                   style={{
                     backgroundColor: theme.surface,
                     borderColor: theme.border
                   }}
-                  className="p-7 rounded-3xl border ring-1 ring-black/5 shadow-2xs flex flex-col justify-between space-y-5 transition-colors duration-700"
+                  className="p-6 rounded-3xl border ring-1 ring-black/5 shadow-2xs space-y-3 transition-colors duration-700"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div
-                        style={{ backgroundColor: card.softBg, color: card.accent }}
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                      >
-                        <IconComp className="w-6 h-6" />
-                      </div>
-                      <span
-                        style={{ backgroundColor: card.softBg, color: card.accent }}
-                        className="px-3 py-1 rounded-full text-xs font-semibold"
-                      >
-                        {card.badge}
-                      </span>
+                  <div className="flex items-center justify-between">
+                    <div
+                      style={{ backgroundColor: accent.bg, color: accent.fg }}
+                      className="w-10 h-10 rounded-2xl flex items-center justify-center"
+                    >
+                      <IconComp className="w-5 h-5" />
                     </div>
-                    <h3 className="text-lg font-bold">{card.title}</h3>
-                    <p style={{ color: theme.textMuted }} className="text-sm leading-relaxed">
-                      {card.desc}
-                    </p>
+                    <span
+                      style={{ color: accent.fg }}
+                      className="text-[11px] font-mono font-semibold"
+                    >
+                      {item.tag}
+                    </span>
                   </div>
-                </motion.div>
+                  <h3 className="text-base font-bold">{item.title}</h3>
+                  <p style={{ color: theme.textMuted }} className="text-xs sm:text-sm leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
               );
             })}
           </div>
@@ -3845,339 +3309,348 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          FEATURED PROJECTS (THE 3 PROJECTS WITH TACTILE LOCAL SANDBOXES)
+          INTERACTIVE PROJECT CATALOG (MASTER-DETAIL + EXPANDABLE DEMO TAB)
       ===================================================================== */}
-      <section id="projects" className="relative z-20 py-24 max-w-6xl mx-auto px-4 sm:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
-          <div className="space-y-2 max-w-xl">
+      <section id="projects" className="relative z-20 py-20 max-w-6xl mx-auto px-4 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div className="space-y-1.5 max-w-xl">
             <span
               style={{ color: theme.accentPrimary }}
               className="text-xs font-semibold uppercase tracking-wider"
             >
-              Active Work &amp; Architecture
+              Project Catalog
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              Three Projects in Motion
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
+              Selected Engineering Work
             </h2>
           </div>
-          <p style={{ color: theme.textMuted }} className="text-sm max-w-md">
-            Each project card features a tactile, interactive architecture sandbox so you can explore the pipeline and state flow directly.
+          <p style={{ color: theme.textMuted }} className="text-xs sm:text-sm max-w-md">
+            Select a project from the index to inspect its architecture, stack, and interactive demo.
           </p>
         </div>
 
-        <div className="space-y-12">
-          {/* PROJECT 01: SKIN LESION SEGMENTATION */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={GENTLE_SPRING}
-            style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-            className="rounded-3xl border ring-1 ring-black/5 p-6 sm:p-10 shadow-xs transition-colors duration-700"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    style={{
-                      backgroundColor: theme.accentPrimarySoft,
-                      color: theme.accentPrimary
-                    }}
-                    className="px-3 py-1 rounded-full text-xs font-bold"
-                  >
-                    Project 01 • Course Minor Project
-                  </span>
-                  <span
-                    style={{
-                      backgroundColor: theme.bgSecondary,
-                      color: theme.textMuted
-                    }}
-                    className="px-3 py-1 rounded-full font-mono text-[11px] font-medium"
-                  >
-                    Active Research
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-bold leading-snug">
-                  Skin Lesion Segmentation &amp; Cancer Classification
-                </h3>
-
-                <p style={{ color: theme.textMuted }} className="text-sm leading-relaxed">
-                  An end-to-end medical computer vision pipeline using dermoscopic datasets (ISIC / HAM10000). Combines automated hair artifact removal and illumination correction with a{' '}
-                  <strong style={{ color: theme.textPrimary }}>U-Net segmentation model</strong> and a{' '}
-                  <strong style={{ color: theme.textPrimary }}>multi-class CNN classifier</strong>.
-                </p>
-
-                <ul style={{ color: theme.textMuted }} className="space-y-2 text-xs sm:text-sm pt-1">
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentPrimary }} className="font-bold">•</span>
-                    <span>
-                      Preprocessing: Morphological black-hat filtering &amp; OpenCV inpainting for clean dermoscopic frames.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentPrimary }} className="font-bold">•</span>
-                    <span>
-                      Segmentation &amp; Classification: Pixel-level lesion mask generation followed by malignancy classification on Kaggle GPU workflows.
-                    </span>
-                  </li>
-                </ul>
-
-                <div className="pt-2 flex flex-wrap gap-2">
-                  {['Python', 'U-Net', 'CNNs', 'OpenCV', 'Dermoscopic Datasets', 'Kaggle GPU'].map(
-                    (tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          backgroundColor: theme.bgPrimary,
-                          borderColor: theme.border,
-                          color: theme.textPrimary
-                        }}
-                        className="px-3 py-1 rounded-xl border text-xs font-medium"
-                      >
-                        {tag}
-                      </span>
-                    )
-                  )}
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <DermoscopicPipelineExplorer theme={theme} soundEnabled={soundEnabled} />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* PROJECT 02: KRISHNAPRIYA ARTISTRY — ART & CRAFT SCHOOL WEBSITE & ADMIN PORTAL */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={GENTLE_SPRING}
-            style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-            className="rounded-3xl border ring-1 ring-black/5 p-6 sm:p-10 shadow-xs transition-colors duration-700"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    style={{
-                      backgroundColor: theme.accentSecondarySoft,
-                      color: theme.accentSecondary
-                    }}
-                    className="px-3 py-1 rounded-full text-xs font-bold"
-                  >
-                    Project 02 • Full-Stack Web &amp; CMS
-                  </span>
-                  <span
-                    style={{
-                      backgroundColor: theme.accentPrimarySoft,
-                      color: theme.accentPrimary
-                    }}
-                    className="px-3 py-1 rounded-full font-mono text-[11px] font-semibold"
-                  >
-                    Public View 95% Ready
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-bold leading-snug">
-                  Krishnapriya Artistry — Art &amp; Craft School Website &amp; Admin Portal
-                </h3>
-
-                <p style={{ color: theme.textMuted }} className="text-sm leading-relaxed">
-                  A warm, inviting digital home for an Art &amp; Craft institution. The{' '}
-                  <strong style={{ color: theme.textPrimary }}>public showcase portal is almost ready</strong>{' '}
-                  with course galleries, workshop schedules, and student exhibitions, while the{' '}
-                  <strong style={{ color: theme.textPrimary }}>Admin Studio CMS</strong> is being built for seamless inventory and enrollment management.
-                </p>
-
-                <ul style={{ color: theme.textMuted }} className="space-y-2 text-xs sm:text-sm pt-1">
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentSecondary }} className="font-bold">•</span>
-                    <span>
-                      Public Experience: Responsive exhibition galleries, structured art programs, and student inquiry flows.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentSecondary }} className="font-bold">•</span>
-                    <span>
-                      Admin CMS (In Development): Role-based studio dashboard for staff to publish new workshops and artwork without code changes.
-                    </span>
-                  </li>
-                </ul>
-
-                <div className="pt-2 flex flex-wrap gap-2">
-                  {['React', 'Tailwind CSS', 'Node.js & Express', 'MySQL / MongoDB', 'Admin RBAC', 'Nginx'].map(
-                    (tag) => (
-                      <span
-                        key={tag}
-                        style={{
-                          backgroundColor: theme.bgPrimary,
-                          borderColor: theme.border,
-                          color: theme.textPrimary
-                        }}
-                        className="px-3 py-1 rounded-xl border text-xs font-medium"
-                      >
-                        {tag}
-                      </span>
-                    )
-                  )}
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <ArtSchoolPortalPreview theme={theme} soundEnabled={soundEnabled} />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* PROJECT 03: OFFLINE-FIRST FIELD PLATFORM */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={GENTLE_SPRING}
-            style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-            className="rounded-3xl border ring-1 ring-black/5 p-6 sm:p-10 shadow-xs transition-colors duration-700"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    style={{
-                      backgroundColor: theme.accentTertiarySoft,
-                      color: theme.accentTertiary
-                    }}
-                    className="px-3 py-1 rounded-full text-xs font-bold"
-                  >
-                    Project 03 • 3-Person Team Mobile App
-                  </span>
-                  <span
-                    style={{
-                      backgroundColor: theme.bgSecondary,
-                      color: theme.textMuted
-                    }}
-                    className="px-3 py-1 rounded-full font-mono text-[11px] font-medium"
-                  >
-                    Planning &amp; Architecture
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-bold leading-snug">
-                  Offline-First Field Platform
-                </h3>
-
-                <div
-                  style={{
-                    backgroundColor: theme.accentPrimarySoft,
-                    color: theme.accentPrimary
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Scannable Project Index */}
+          <div className="lg:col-span-5 space-y-3">
+            {PROJECTS_CATALOG.map((project) => {
+              const isSelected = project.id === selectedProject.id;
+              const accent = getAccentPair(project.accentKey);
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedProjectId(project.id);
+                    playSereneChime(soundEnabled, 'spark');
                   }}
-                  className="inline-block px-3 py-1 rounded-xl text-xs font-semibold"
+                  style={{
+                    backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
+                    borderColor: isSelected ? accent.fg : theme.border
+                  }}
+                  className="w-full text-left p-5 rounded-3xl border ring-1 ring-black/5 transition-all cursor-pointer space-y-3"
                 >
-                  My Role: Local-to-Server Sync Engine &amp; DevOps Operations
-                </div>
-
-                <p style={{ color: theme.textMuted }} className="text-sm leading-relaxed">
-                  A collaborative 3-member React Native mobile platform designed for field teams operating in low- or zero-connectivity regions. I am responsible for architecting the{' '}
-                  <strong style={{ color: theme.textPrimary }}>Local-to-Server Sync Engine</strong> and managing the{' '}
-                  <strong style={{ color: theme.textPrimary }}>DevOps &amp; CI/CD infrastructure</strong>.
-                </p>
-
-                <ul style={{ color: theme.textMuted }} className="space-y-2 text-xs sm:text-sm pt-1">
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentTertiary }} className="font-bold">•</span>
-                    <span>
-                      Sync Engine Architecture: Local SQLite outbox queue, optimistic UI mutations, delta batching, and deterministic conflict resolution with retry backoff.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span style={{ color: theme.accentTertiary }} className="font-bold">•</span>
-                    <span>
-                      DevOps Ownership: Dockerized Fastify/Node sync APIs, GitHub Actions CI pipelines, and staging environment observability.
-                    </span>
-                  </li>
-                </ul>
-
-                <div className="pt-2 flex flex-wrap gap-2">
-                  {[
-                    'React Native',
-                    'TypeScript',
-                    'SQLite Outbox',
-                    'Delta Sync Engine',
-                    'Docker',
-                    'GitHub Actions CI/CD',
-                    'Fastify / Node.js'
-                  ].map((tag) => (
-                    <span
-                      key={tag}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        style={{ backgroundColor: accent.bg, color: accent.fg }}
+                        className="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold"
+                      >
+                        {project.num}
+                      </span>
+                      <span
+                        style={{ color: theme.textMuted }}
+                        className="text-[11px] font-mono"
+                      >
+                        {project.status}
+                      </span>
+                    </div>
+                    <ChevronRight
+                      className="w-4 h-4 transition-transform"
                       style={{
-                        backgroundColor: theme.bgPrimary,
-                        borderColor: theme.border,
-                        color: theme.textPrimary
+                        color: isSelected ? accent.fg : theme.textMuted,
+                        transform: isSelected ? 'translateX(2px)' : 'none'
                       }}
-                      className="px-3 py-1 rounded-xl border text-xs font-medium"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
+                    />
+                  </div>
 
-              <div className="lg:col-span-7">
-                <SereneSyncSandbox theme={theme} soundEnabled={soundEnabled} />
-              </div>
-            </div>
-          </motion.div>
+                  <div>
+                    <h3 className="text-base font-bold leading-snug">{project.title}</h3>
+                    <p style={{ color: theme.textMuted }} className="text-xs mt-1">
+                      {project.role}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {project.stack.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        style={{
+                          backgroundColor: theme.bgPrimary,
+                          borderColor: theme.border,
+                          color: theme.textMuted
+                        }}
+                        className="px-2.5 py-0.5 rounded-lg border text-[11px] font-medium"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Column: Featured Project Detail & Interactive Preview Tab */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedProject.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={SMOOTH_SPRING}
+                style={{
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border
+                }}
+                className="rounded-3xl border ring-1 ring-black/5 p-6 sm:p-8 shadow-xs space-y-6 transition-colors duration-700"
+              >
+                {/* Detail Header */}
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        style={{
+                          backgroundColor: getAccentPair(selectedProject.accentKey).bg,
+                          color: getAccentPair(selectedProject.accentKey).fg
+                        }}
+                        className="px-3 py-1 rounded-full text-xs font-bold"
+                      >
+                        {selectedProject.status}
+                      </span>
+                      <span style={{ color: theme.textMuted }} className="text-xs font-medium">
+                        {selectedProject.role}
+                      </span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold leading-snug">
+                      {selectedProject.title}
+                    </h3>
+                  </div>
+
+                  {/* Overview / Interactive Demo Switcher */}
+                  <div
+                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                    className="p-1 rounded-full border inline-flex items-center gap-1 shrink-0 self-start"
+                  >
+                    {[
+                      { id: 'overview', label: 'Overview' },
+                      { id: 'preview', label: 'Interactive Demo', icon: Play }
+                    ].map((tab) => {
+                      const active = projectViewTab === tab.id;
+                      const IconComp = tab.icon;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            setProjectViewTab(tab.id);
+                            playSereneChime(soundEnabled, 'spark');
+                          }}
+                          style={{
+                            color: active
+                              ? theme.isDark
+                                ? '#141E1B'
+                                : '#FFFFFF'
+                              : theme.textMuted
+                          }}
+                          className="relative px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer z-10"
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="projectTabPill"
+                              transition={SMOOTH_SPRING}
+                              style={{ backgroundColor: theme.accentPrimary }}
+                              className="absolute inset-0 rounded-full -z-10"
+                            />
+                          )}
+                          {IconComp && <IconComp className="w-3 h-3" />}
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Tab Content */}
+                <AnimatePresence mode="wait">
+                  {projectViewTab === 'overview' ? (
+                    <motion.div
+                      key="overview"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={SMOOTH_SPRING}
+                      className="space-y-5"
+                    >
+                      <p
+                        style={{ color: theme.textMuted }}
+                        className="text-sm sm:text-base leading-relaxed"
+                      >
+                        {selectedProject.summary}
+                      </p>
+
+                      <div
+                        style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                        className="p-4 rounded-2xl border space-y-2.5"
+                      >
+                        <div className="text-xs font-bold uppercase tracking-wider opacity-75">
+                          Key Engineering Highlights
+                        </div>
+                        <ul style={{ color: theme.textMuted }} className="space-y-2 text-xs sm:text-sm">
+                          {selectedProject.highlights.map((bullet) => (
+                            <li key={bullet} className="flex items-start gap-2.5">
+                              <span
+                                style={{
+                                  color: getAccentPair(selectedProject.accentKey).fg
+                                }}
+                                className="font-bold mt-0.5"
+                              >
+                                •
+                              </span>
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {selectedProject.stack.map((tag) => (
+                          <span
+                            key={tag}
+                            style={{
+                              backgroundColor: theme.bgPrimary,
+                              borderColor: theme.border,
+                              color: theme.textPrimary
+                            }}
+                            className="px-3 py-1 rounded-xl border text-xs font-medium"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div
+                        style={{ borderColor: theme.border }}
+                        className="pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          {selectedProject.links.map((link) => (
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              style={{
+                                backgroundColor: theme.bgPrimary,
+                                borderColor: theme.border,
+                                color: theme.textPrimary
+                              }}
+                              className="px-3.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 hover:opacity-80 transition"
+                            >
+                              <span>{link.label}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProjectViewTab('preview');
+                            playSereneChime(soundEnabled, 'spark');
+                          }}
+                          style={{ color: theme.accentPrimary }}
+                          className="text-xs font-semibold flex items-center gap-1.5 hover:underline cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          <span>Launch Interactive Preview</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="preview"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={SMOOTH_SPRING}
+                    >
+                      {selectedProject.id === 'skin-lesion' && (
+                        <DermoscopicPipelineExplorer
+                          theme={theme}
+                          soundEnabled={soundEnabled}
+                        />
+                      )}
+                      {selectedProject.id === 'art-school' && (
+                        <ArtSchoolPortalPreview theme={theme} soundEnabled={soundEnabled} />
+                      )}
+                      {selectedProject.id === 'offline-field' && (
+                        <SereneSyncSandbox theme={theme} soundEnabled={soundEnabled} />
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          BENTO GARDEN OF TOOLS (DEVOPS PIPELINE + SKILL MATRIX)
+          TECHNICAL STACK & DELIVERY WORKFLOW
       ===================================================================== */}
       <section
-        id="skills"
+        id="stack"
         style={{ backgroundColor: theme.bgSecondary, borderColor: theme.border }}
         className="relative z-20 py-20 border-t transition-colors duration-700"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <span
                 style={{ color: theme.accentPrimary }}
                 className="text-xs font-semibold uppercase tracking-wider"
               >
-                Bento Garden of Tools
+                Technical Stack
               </span>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                Skills, Pipelines &amp; Technologies
+              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
+                Tools &amp; Delivery Workflow
               </h2>
             </div>
 
             {/* Category Filter Pills */}
             <div
               style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-              className="p-1.5 rounded-full border ring-1 ring-black/5 inline-flex flex-wrap gap-1 self-start"
+              className="p-1 rounded-full border ring-1 ring-black/5 inline-flex flex-wrap gap-1 self-start"
             >
               {[
-                { id: 'all', label: 'All Tools (18)' },
+                { id: 'all', label: 'All' },
                 { id: 'devops', label: 'DevOps & Cloud' },
                 { id: 'aiml', label: 'AI / ML & Vision' },
-                { id: 'fullstack', label: 'Web & Offline Mobile' }
+                { id: 'fullstack', label: 'Full-Stack & Mobile' }
               ].map((tab) => {
-                const active = skillFilter === tab.id;
+                const active = stackFilter === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => {
-                      setSkillFilter(tab.id);
+                      setStackFilter(tab.id);
                       playSereneChime(soundEnabled, 'spark');
                     }}
                     style={{
                       backgroundColor: active ? theme.accentPrimary : 'transparent',
                       color: active ? (theme.isDark ? '#141E1B' : '#FFFFFF') : theme.textPrimary
                     }}
-                    className="px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer"
                   >
                     {tab.label}
                   </button>
@@ -4186,24 +3659,78 @@ export default function App() {
             </div>
           </div>
 
-          {/* Serene DevOps & MLOps Pipeline Overview Banner */}
+          {/* Categorized Pill Cards */}
+          <motion.div
+            layout
+            transition={SMOOTH_SPRING}
+            className="grid grid-cols-1 md:grid-cols-3 gap-5"
+          >
+            {visibleStackGroups.map((group) => {
+              const IconComp = group.icon;
+              const accent = getAccentPair(group.accentKey);
+              return (
+                <motion.div
+                  layout
+                  key={group.id}
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={SMOOTH_SPRING}
+                  style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+                  className="p-6 rounded-3xl border ring-1 ring-black/5 shadow-2xs space-y-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      style={{ backgroundColor: accent.bg, color: accent.fg }}
+                      className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"
+                    >
+                      <IconComp className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold">{group.label}</h3>
+                      <p style={{ color: theme.textMuted }} className="text-[11px]">
+                        {group.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <span
+                        key={item}
+                        style={{
+                          backgroundColor: theme.bgPrimary,
+                          borderColor: theme.border,
+                          color: theme.textPrimary
+                        }}
+                        className="px-3 py-1.5 rounded-xl border text-xs font-medium"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+
+          {/* Compact 4-Stage Delivery Pipeline */}
           <div
             style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-            className="rounded-3xl border ring-1 ring-black/5 p-6 shadow-2xs transition-colors duration-700"
+            className="rounded-3xl border ring-1 ring-black/5 p-5 sm:p-6 shadow-2xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-2 text-xs font-bold">
                 <Terminal className="w-4 h-4" style={{ color: theme.accentPrimary }} />
-                <span>End-to-End Delivery &amp; Sync Flow I Practice</span>
+                <span>End-to-End Delivery Flow</span>
               </div>
               <span
                 style={{
                   backgroundColor: theme.accentPrimarySoft,
                   color: theme.accentPrimary
                 }}
-                className="px-3 py-1 rounded-full font-mono text-[11px] font-semibold"
+                className="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold"
               >
-                status: healthy &amp; reproducible
+                reproducible &amp; automated
               </span>
             </div>
 
@@ -4233,7 +3760,7 @@ export default function App() {
                 <div
                   key={stage.step}
                   style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                  className="p-4 rounded-2xl border space-y-1"
+                  className="p-3.5 rounded-2xl border space-y-1"
                 >
                   <div
                     style={{ color: theme.accentPrimary }}
@@ -4249,142 +3776,102 @@ export default function App() {
               ))}
             </div>
           </div>
-
-          {/* Bento Grid of Skills */}
-          <motion.div
-            layout
-            transition={SMOOTH_SPRING}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-          >
-            <AnimatePresence mode="popLayout">
-              {visibleSkills.map((skill) => {
-                const badgeColors =
-                  skill.category === 'devops'
-                    ? { bg: theme.accentPrimarySoft, fg: theme.accentPrimary }
-                    : skill.category === 'aiml'
-                    ? { bg: theme.accentSecondarySoft, fg: theme.accentSecondary }
-                    : { bg: theme.accentTertiarySoft, fg: theme.accentTertiary };
-
-                return (
-                  <motion.div
-                    layout
-                    key={skill.name}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileHover={{ y: -3 }}
-                    transition={SMOOTH_SPRING}
-                    style={{
-                      backgroundColor: theme.surface,
-                      borderColor: theme.border
-                    }}
-                    className="p-5 rounded-3xl border ring-1 ring-black/5 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between gap-3"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-bold text-sm">{skill.name}</h3>
-                        <span
-                          style={{ backgroundColor: badgeColors.bg, color: badgeColors.fg }}
-                          className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0"
-                        >
-                          {skill.tag}
-                        </span>
-                      </div>
-                      <p style={{ color: theme.textMuted }} className="text-xs leading-relaxed">
-                        {skill.note}
-                      </p>
-                    </div>
-
-                    <div
-                      style={{ borderColor: theme.border }}
-                      className="pt-2.5 border-t flex items-center justify-between text-[11px]"
-                    >
-                      <span
-                        className="flex items-center gap-1.5 font-medium"
-                        style={{ color: badgeColors.fg }}
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ backgroundColor: badgeColors.fg }}
-                        />
-                        {skill.status}
-                      </span>
-                      <span style={{ color: theme.textMuted }} className="font-mono text-[10px]">
-                        active
-                      </span>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
         </div>
       </section>
 
       {/* =====================================================================
-          CALM, STRESS-FREE CONTACT SECTION
+          CONTACT SECTION
       ===================================================================== */}
-      <section id="contact" className="relative z-20 py-24 max-w-6xl mx-auto px-4 sm:px-8">
+      <section id="contact" className="relative z-20 py-20 max-w-6xl mx-auto px-4 sm:px-8">
         <div
           style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-          className="rounded-3xl border ring-1 ring-black/5 p-8 sm:p-12 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-10 items-center transition-colors duration-700"
+          className="rounded-3xl border ring-1 ring-black/5 p-7 sm:p-10 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-10 items-start transition-colors duration-700"
         >
-          {/* Left Warm Callout */}
-          <div className="lg:col-span-6 space-y-5">
+          {/* Left Direct Links */}
+          <div className="lg:col-span-5 space-y-5">
             <span
               style={{
                 backgroundColor: theme.accentSecondarySoft,
                 color: theme.accentSecondary
               }}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold inline-block"
+              className="px-3 py-1 rounded-full text-xs font-semibold inline-block"
             >
               Open to DevOps Roles &amp; Collaborations
             </span>
 
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
-              Let&apos;s build something thoughtful &amp; reliable together.
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+              Let&apos;s connect and build something reliable.
             </h2>
 
-            <p style={{ color: theme.textMuted }} className="text-sm sm:text-base leading-relaxed">
-              Whether you&apos;re looking for a DevOps engineering intern, want to discuss offline-first synchronization architectures, or share ideas on medical computer vision, I&apos;d love to hear from you.
+            <p style={{ color: theme.textMuted }} className="text-sm leading-relaxed">
+              If you&apos;re hiring for DevOps or infrastructure internships, working on offline-first sync systems, or exploring medical computer vision, feel free to reach out.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                style={{
-                  backgroundColor: theme.bgPrimary,
-                  borderColor: theme.border,
-                  color: theme.textPrimary
-                }}
-                className="px-4 py-3 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 hover:shadow-xs transition cursor-pointer"
-              >
-                <Mail className="w-4 h-4" style={{ color: theme.accentPrimary }} />
-                <span className="font-mono">reetik.devops@portfolio.dev</span>
-                {copiedEmail ? (
-                  <Check className="w-4 h-4" style={{ color: theme.accentPrimary }} />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 opacity-60" />
-                )}
-              </button>
-              {copiedEmail && (
-                <span
-                  style={{ color: theme.accentPrimary }}
-                  className="text-xs font-semibold"
+            <div className="space-y-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  style={{
+                    backgroundColor: theme.bgPrimary,
+                    borderColor: theme.border,
+                    color: theme.textPrimary
+                  }}
+                  className="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 hover:opacity-90 transition cursor-pointer"
                 >
-                  Copied to clipboard!
-                </span>
-              )}
+                  <Mail className="w-4 h-4" style={{ color: theme.accentPrimary }} />
+                  <span className="font-mono">reetik.devops@portfolio.dev</span>
+                  {copiedEmail ? (
+                    <Check className="w-4 h-4" style={{ color: theme.accentPrimary }} />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 opacity-60" />
+                  )}
+                </button>
+                {copiedEmail && (
+                  <span
+                    style={{ color: theme.accentPrimary }}
+                    className="text-xs font-semibold"
+                  >
+                    Copied!
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href="#projects"
+                  style={{
+                    backgroundColor: theme.bgPrimary,
+                    borderColor: theme.border,
+                    color: theme.textPrimary
+                  }}
+                  className="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 hover:opacity-85 transition"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href="#contact"
+                  style={{
+                    backgroundColor: theme.bgPrimary,
+                    borderColor: theme.border,
+                    color: theme.textPrimary
+                  }}
+                  className="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 hover:opacity-85 transition"
+                >
+                  <Linkedin className="w-3.5 h-3.5" />
+                  <span>LinkedIn</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Right Stress-Free Form */}
-          <div className="lg:col-span-6">
+          {/* Right Message Form */}
+          <div className="lg:col-span-7">
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold block mb-1.5">Your Name</label>
+                  <label className="text-xs font-semibold block mb-1.5">Name</label>
                   <input
                     type="text"
                     required
@@ -4396,11 +3883,11 @@ export default function App() {
                       borderColor: theme.border,
                       color: theme.textPrimary
                     }}
-                    className="w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border text-sm focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold block mb-1.5">Your Email</label>
+                  <label className="text-xs font-semibold block mb-1.5">Email</label>
                   <input
                     type="email"
                     required
@@ -4412,13 +3899,13 @@ export default function App() {
                       borderColor: theme.border,
                       color: theme.textPrimary
                     }}
-                    className="w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-2xl border text-sm focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold block mb-1.5">Conversation Topic</label>
+                <label className="text-xs font-semibold block mb-1.5">Topic</label>
                 <select
                   value={contactState.topic}
                   onChange={(e) => setContactState({ ...contactState, topic: e.target.value })}
@@ -4445,36 +3932,11 @@ export default function App() {
               </div>
 
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label className="text-xs font-semibold">Message</label>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span style={{ color: theme.textMuted }} className="text-[10px] mr-1">
-                      Quick Starter:
-                    </span>
-                    {[
-                      { id: 'devops', label: 'DevOps Role' },
-                      { id: 'sync', label: 'Sync Engine' },
-                      { id: 'aiml', label: 'Vision AI' }
-                    ].map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => handleQuickTemplateNote(tpl.id)}
-                        style={{
-                          backgroundColor: theme.accentPrimarySoft,
-                          color: theme.accentPrimary
-                        }}
-                        className="px-2 py-0.5 rounded-lg text-[10px] font-semibold hover:opacity-90 transition cursor-pointer"
-                      >
-                        {tpl.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <label className="text-xs font-semibold block mb-1.5">Message</label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Hi Reetik, I'd love to chat about a DevOps opportunity or your Offline-First Sync Engine..."
+                  placeholder="Share a quick note about your team, role, or project..."
                   value={contactState.message}
                   onChange={(e) => setContactState({ ...contactState, message: e.target.value })}
                   style={{
@@ -4482,7 +3944,7 @@ export default function App() {
                     borderColor: theme.border,
                     color: theme.textPrimary
                   }}
-                  className="w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none"
+                  className="w-full px-4 py-2.5 rounded-2xl border text-sm focus:outline-none"
                 />
               </div>
 
@@ -4493,9 +3955,9 @@ export default function App() {
                     backgroundColor: theme.accentPrimary,
                     color: theme.isDark ? '#141E1B' : '#FFFFFF'
                   }}
-                  className="px-6 py-3.5 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition cursor-pointer"
+                  className="px-6 py-3 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition cursor-pointer"
                 >
-                  Send Warm Note
+                  Send Message
                 </button>
 
                 {messageSent && (
@@ -4505,7 +3967,7 @@ export default function App() {
                     style={{ color: theme.accentPrimary }}
                     className="text-xs font-semibold flex items-center gap-1.5"
                   >
-                    <CheckCircle2 className="w-4 h-4" /> Thank you! Your message has been received.
+                    <CheckCircle2 className="w-4 h-4" /> Message received — thanks for reaching out!
                   </motion.span>
                 )}
               </div>
@@ -4515,11 +3977,11 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          SERENE FOOTER WITH INTERACTIVE KINDNESS BADGE
+          CLEAN FOOTER
       ===================================================================== */}
       <footer
         style={{ backgroundColor: theme.bgSecondary, borderColor: theme.border }}
-        className="relative z-20 border-t py-10 transition-colors duration-700"
+        className="relative z-20 border-t py-8 transition-colors duration-700"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
@@ -4533,23 +3995,24 @@ export default function App() {
               RS
             </span>
             <span className="font-semibold">
-              Reetik Sil • DevOps Engineering &amp; AI/ML Explorer • Tezpur University
+              Reetik Sil • MCA, Tezpur University • DevOps &amp; AI/ML
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCycleKindness}
-            style={{
-              backgroundColor: theme.surface,
-              borderColor: theme.border,
-              color: theme.textMuted
-            }}
-            className="px-3.5 py-1.5 rounded-full border text-xs flex items-center gap-2 hover:shadow-2xs transition cursor-pointer"
-          >
-            <Heart className="w-3.5 h-3.5" style={{ color: theme.accentSecondary }} />
-            <span>{KINDNESS_NOTES[kindnessIndex]}</span>
-          </button>
+          <div style={{ color: theme.textMuted }} className="flex items-center gap-5 font-medium">
+            <a href="#top" className="hover:underline">
+              Overview
+            </a>
+            <a href="#projects" className="hover:underline">
+              Projects
+            </a>
+            <a href="#stack" className="hover:underline">
+              Stack
+            </a>
+            <a href="#contact" className="hover:underline">
+              Contact
+            </a>
+          </div>
         </div>
       </footer>
 
@@ -4609,33 +4072,18 @@ export default function App() {
 
                 <div className="space-y-2.5">
                   <div className="font-bold">Key Engineering Projects</div>
-                  <div
-                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                    className="p-3.5 rounded-2xl border"
-                  >
-                    <strong>1. Skin Lesion Segmentation &amp; Cancer Classification (Minor Project):</strong>{' '}
-                    <span style={{ color: theme.textMuted }}>
-                      U-Net lesion boundary segmentation &amp; multi-class CNN classification on dermoscopic datasets.
-                    </span>
-                  </div>
-                  <div
-                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                    className="p-3.5 rounded-2xl border"
-                  >
-                    <strong>2. Krishnapriya Artistry — Art &amp; Craft School Website &amp; Admin Portal:</strong>{' '}
-                    <span style={{ color: theme.textMuted }}>
-                      Public showcase portal (95% ready) paired with a role-based Admin Studio CMS.
-                    </span>
-                  </div>
-                  <div
-                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                    className="p-3.5 rounded-2xl border"
-                  >
-                    <strong>3. Offline-First Field Platform (3-Person Team App):</strong>{' '}
-                    <span style={{ color: theme.textMuted }}>
-                      Leading the Local-to-Server Sync Engine (SQLite outbox, delta sync) and DevOps CI/CD pipelines.
-                    </span>
-                  </div>
+                  {PROJECTS_CATALOG.map((p) => (
+                    <div
+                      key={p.id}
+                      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                      className="p-3.5 rounded-2xl border"
+                    >
+                      <strong>
+                        {p.num}. {p.title}:
+                      </strong>{' '}
+                      <span style={{ color: theme.textMuted }}>{p.summary}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
