@@ -515,7 +515,20 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
 
     const totalBotanicalCount = isZephyr ? 10 : 6;
 
-    // Create botanical particles: mix of green leaves and notched cherry blossom petals in Sakura mode
+    const spawnFromTree = () => {
+      if (width >= 1024) {
+        return {
+          x: 24 + Math.random() * 115,
+          y: height * (0.3 + Math.random() * 0.34)
+        };
+      }
+      return {
+        x: -20 + Math.random() * 40,
+        y: height * (0.15 + Math.random() * 0.5)
+      };
+    };
+
+    // Create botanical particles originating from the left-side tree canopy
     const particles = Array.from({ length: totalBotanicalCount }, (_, i) => {
       const depth = 0.55 + Math.random() * 0.65;
       // In sakura theme, ~62% are pink cherry blossom petals, ~38% are fresh spring green tea leaves
@@ -524,12 +537,14 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
         kind === 'sakura_petal'
           ? sakuraPalette[i % sakuraPalette.length]
           : leafPalette[i % leafPalette.length];
+      const origin = spawnFromTree();
+      const initialDrift = (i / totalBotanicalCount) * (width * 0.72);
 
       return {
         id: i,
         kind,
-        x: Math.random() * width,
-        y: Math.random() * height,
+        x: origin.x + initialDrift,
+        y: Math.min(height - 30, origin.y + initialDrift * 0.18),
         vx: (0.48 + Math.random() * 0.55) * depth * speedMultiplier,
         vy:
           (kind === 'sakura_petal'
@@ -793,17 +808,15 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
           p.tumblePhase += 0.03;
         }
 
-        if (p.x > width + 40) {
-          p.x = -35;
-          p.y = Math.random() * height * 0.85 + height * 0.05;
+        if (p.x > width + 40 || p.y > height + 40) {
+          const origin = spawnFromTree();
+          p.x = origin.x;
+          p.y = origin.y;
         } else if (p.x < -45) {
           p.x = width + 35;
         }
 
-        if (p.y > height + 40) {
-          p.y = -30;
-          p.x = Math.random() * width;
-        } else if (p.y < -45) {
+        if (p.y < -45) {
           p.y = height + 30;
         }
 
@@ -838,6 +851,121 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
 };
 
 // ============================================================================
+// AMBIENT VECTOR TREE ON LEFT MARGIN (THEME-SYNCED & GENTLY SWAYING)
+// ============================================================================
+
+const AmbientLeftTree = ({ theme, breezeMode }) => {
+  const isSakura = theme.id === 'sakura';
+  const canopyPalette = isSakura
+    ? theme.sakuraColors || ['#F4A2B8', '#FFB7C5', '#E8889E']
+    : theme.leafColors || ['#5F8D75', '#78A88E', '#8FB996'];
+  const barkColor = theme.isDark ? '#2E3D37' : '#6D5D51';
+  const swayDuration = breezeMode === 'zephyr' ? 3.8 : breezeMode === 'still' ? 0 : 6.2;
+
+  return (
+    <div
+      className="hidden lg:block fixed left-0 bottom-0 z-10 pointer-events-none select-none w-36 xl:w-48 h-[72vh]"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 210 520"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-full h-full object-contain object-left-bottom opacity-80"
+        preserveAspectRatio="xMinYMax meet"
+      >
+        {/* Main Organic Trunk & Roots */}
+        <path
+          d="M -6 520 C 8 450, 18 370, 16 285 C 14 215, 8 155, 22 95 C 25 135, 32 205, 36 285 C 40 368, 48 450, 62 520 Z"
+          fill={barkColor}
+          className="transition-colors duration-700"
+        />
+
+        {/* Sweeping Branches Extending Rightward into Margin */}
+        <path
+          d="M 26 265 C 58 238, 96 222, 146 205"
+          stroke={barkColor}
+          strokeWidth="9"
+          strokeLinecap="round"
+          className="transition-colors duration-700"
+        />
+        <path
+          d="M 22 195 C 62 162, 108 142, 168 134"
+          stroke={barkColor}
+          strokeWidth="7.5"
+          strokeLinecap="round"
+          className="transition-colors duration-700"
+        />
+        <path
+          d="M 20 130 C 48 98, 86 76, 130 68"
+          stroke={barkColor}
+          strokeWidth="6"
+          strokeLinecap="round"
+          className="transition-colors duration-700"
+        />
+        <path
+          d="M 74 234 C 98 242, 122 252, 140 264"
+          stroke={barkColor}
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          className="transition-colors duration-700"
+        />
+
+        {/* Gently Swaying Canopy Clusters */}
+        <motion.g
+          style={{ transformOrigin: '24px 200px' }}
+          animate={
+            breezeMode === 'still'
+              ? { rotate: 0 }
+              : { rotate: [-1.1, 1.6, -0.8, 1.2, -1.1] }
+          }
+          transition={
+            breezeMode === 'still'
+              ? {}
+              : { duration: swayDuration, repeat: Infinity, ease: 'easeInOut' }
+          }
+        >
+          {/* Upper Canopy */}
+          <circle cx="48" cy="88" r="46" fill={canopyPalette[0]} opacity="0.88" />
+          <circle cx="102" cy="74" r="38" fill={canopyPalette[1]} opacity="0.85" />
+          <circle cx="144" cy="88" r="28" fill={canopyPalette[2]} opacity="0.82" />
+
+          {/* Mid Canopy */}
+          <circle cx="62" cy="146" r="44" fill={canopyPalette[2]} opacity="0.86" />
+          <circle cx="118" cy="136" r="36" fill={canopyPalette[0]} opacity="0.88" />
+          <circle cx="166" cy="142" r="28" fill={canopyPalette[1]} opacity="0.84" />
+
+          {/* Lower Branch Canopy */}
+          <circle cx="88" cy="212" r="38" fill={canopyPalette[1]} opacity="0.84" />
+          <circle cx="138" cy="204" r="32" fill={canopyPalette[0]} opacity="0.82" />
+          <circle cx="142" cy="258" r="22" fill={canopyPalette[2]} opacity="0.78" />
+
+          {/* Subtle Leaf/Blossom Highlights */}
+          <ellipse
+            cx="154"
+            cy="126"
+            rx="8"
+            ry="4"
+            transform="rotate(-24 154 126)"
+            fill={canopyPalette[0]}
+            opacity="0.92"
+          />
+          <ellipse
+            cx="162"
+            cy="204"
+            rx="7"
+            ry="3.5"
+            transform="rotate(18 162 204)"
+            fill={canopyPalette[1]}
+            opacity="0.92"
+          />
+        </motion.g>
+      </svg>
+    </div>
+  );
+};
+
+// ============================================================================
 // INTERACTIVE LIVING CREATURES & SKY PHENOMENA LAYER (BIRDS, BATS, BUTTERFLIES)
 // ============================================================================
 
@@ -860,29 +988,28 @@ const InteractiveCreaturesLayer = ({
     }
 
     const type = theme.creatureType || 'bird';
-    // Curated viewport perch spots (aligning nicely with navbar, hero card top, bento edges)
+    // Curated perch spots anchored primarily on the left-side tree branches + distant edges
     const perchSpots = [
-      { xPct: 22, yPct: 14 },
-      { xPct: 76, yPct: 16 },
-      { xPct: 62, yPct: 24 },
-      { xPct: 16, yPct: 48 },
-      { xPct: 84, yPct: 52 },
-      { xPct: 34, yPct: 74 },
-      { xPct: 72, yPct: 76 }
+      { xPct: 6.5, yPct: 38 },
+      { xPct: 8.5, yPct: 48 },
+      { xPct: 7.5, yPct: 58 },
+      { xPct: 5.5, yPct: 44 },
+      { xPct: 88, yPct: 24 },
+      { xPct: 85, yPct: 56 }
     ];
 
     const initialCreatures = Array.from({ length: 2 }, (_, idx) => {
-      const spot = perchSpots[(idx * 3) % perchSpots.length];
-      const startPerched = idx === 1;
+      const spot = perchSpots[idx % 4];
+      const startPerched = idx === 0;
       return {
         id: `${theme.id}-${idx}`,
         type,
-        xPct: startPerched ? spot.xPct : 18 + idx * 36,
-        yPct: startPerched ? spot.yPct : 20 + idx * 16,
+        xPct: spot.xPct,
+        yPct: spot.yPct,
         targetXPct: spot.xPct,
         targetYPct: spot.yPct,
         state: startPerched ? 'perched' : 'flying', // 'flying' | 'perched'
-        facingRight: idx % 2 === 0,
+        facingRight: true,
         scale: 0.92 + (idx % 2) * 0.12
       };
     });
@@ -2313,8 +2440,9 @@ export default function App() {
         }
       `}</style>
 
-      {/* Ambient Canvas & Creatures */}
+      {/* Ambient Canvas, Left Margin Tree & Creatures */}
       <CalmBreezeCanvas theme={theme} breezeMode={breezeMode} />
+      <AmbientLeftTree theme={theme} breezeMode={breezeMode} />
       <InteractiveCreaturesLayer
         theme={theme}
         soundEnabled={soundEnabled}
@@ -2354,7 +2482,7 @@ export default function App() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="hidden sm:inline font-bold text-sm tracking-tight">
+              <span className="font-bold text-xs sm:text-sm tracking-tight whitespace-nowrap">
                 Reetik Sil
               </span>
             </a>
@@ -2391,7 +2519,7 @@ export default function App() {
             </nav>
 
             {/* Right Controls: Theme/Time Switcher, Breeze/Audio, Resume */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {/* Time-Synced Mood Popover */}
               <div className="relative" ref={moodPopoverRef}>
                 <button
@@ -2402,7 +2530,7 @@ export default function App() {
                     borderColor: theme.border,
                     color: theme.textPrimary
                   }}
-                  className="px-2.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-2 sm:px-2.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
                   title="Switch theme or preview time of day"
                 >
                   <span
@@ -2427,7 +2555,7 @@ export default function App() {
                         borderColor: theme.border,
                         color: theme.textPrimary
                       }}
-                      className="absolute right-0 mt-2.5 w-80 rounded-3xl border ring-1 ring-black/10 shadow-xl p-3.5 z-50 space-y-3"
+                      className="fixed inset-x-3 top-20 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2.5 sm:w-80 rounded-3xl border ring-1 ring-black/10 shadow-xl p-3.5 z-50 space-y-3"
                     >
                       <div
                         style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
@@ -2690,91 +2818,83 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          ASYMMETRIC SPLIT HERO SECTION
+          ASYMMETRIC SPLIT HERO SECTION (FULL-WIDTH ATMOSPHERIC BACKDROP)
       ===================================================================== */}
       <section
         id="top"
-        className="relative z-20 pt-10 pb-16 sm:pt-20 sm:pb-28 max-w-6xl mx-auto px-4 sm:px-8 overflow-hidden"
+        className="relative z-20 w-full overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32"
       >
-        {/* Subtle Atmospheric Glow Behind Hero */}
+        {/* Full-Width Subtle Atmospheric Backdrop */}
         <div
           style={{
-            background: `radial-gradient(circle at 20% 25%, ${theme.accentPrimarySoft}, transparent 55%), radial-gradient(circle at 82% 65%, ${theme.accentSecondarySoft}, transparent 55%)`
+            background: `radial-gradient(circle at 18% 30%, ${theme.accentPrimarySoft}, transparent 52%), radial-gradient(circle at 84% 62%, ${theme.accentSecondarySoft}, transparent 52%)`
           }}
-          className="absolute inset-0 opacity-45 pointer-events-none -z-10"
+          className="absolute inset-0 opacity-50 pointer-events-none -z-10"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left Editorial Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={GENTLE_SPRING}
-            className="lg:col-span-7 space-y-6 sm:space-y-7"
-          >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setMoodPopoverOpen(true)}
-                style={{
-                  backgroundColor: theme.accentPrimarySoft,
-                  color: theme.accentPrimary
-                }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold cursor-pointer hover:opacity-90 transition"
-              >
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: theme.accentPrimary }}
-                />
-                <span>
-                  {theme.label} {'\u2022'} {formattedTimeStr}
-                </span>
-              </button>
-
-              <span
-                style={{
-                  backgroundColor: theme.surface,
-                  borderColor: theme.border,
-                  color: theme.textMuted
-                }}
-                className="px-3 py-1 rounded-full border text-[11px] sm:text-xs font-medium"
-              >
-                Tezpur University {'\u2022'} Assam
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight">
-                Reetik Sil
-              </h1>
-              <p
-                style={{ color: theme.accentPrimary }}
-                className="text-xl sm:text-3xl lg:text-[32px] font-bold leading-snug tracking-tight"
-              >
-                Building Full-Stack Web, Mobile &amp; AI Systems.
-              </p>
-            </div>
-
-            <p
-              style={{ color: theme.textMuted }}
-              className="text-sm sm:text-lg leading-relaxed max-w-xl"
+        <div className="max-w-6xl mx-auto px-4 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            {/* Left Editorial Column */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={GENTLE_SPRING}
+              className="lg:col-span-7 space-y-8"
             >
-              Master of Computer Applications (MCA) candidate crafting responsive{' '}
-              <strong style={{ color: theme.textPrimary }}>React &amp; Next.js</strong> web platforms,{' '}
-              <strong style={{ color: theme.textPrimary }}>offline-first mobile</strong> architectures, and{' '}
-              <strong style={{ color: theme.textPrimary }}>deep learning</strong> computer vision pipelines.
-            </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMoodPopoverOpen(true)}
+                  style={{
+                    backgroundColor: theme.accentPrimarySoft,
+                    color: theme.accentPrimary
+                  }}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:opacity-90 transition"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: theme.accentPrimary }}
+                  />
+                  <span>
+                    {theme.label} {'\u2022'} {formattedTimeStr}
+                  </span>
+                </button>
 
-            {/* Responsive Actions & Social Row */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
-              <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
+                <span style={{ color: theme.textMuted }} className="text-xs font-medium">
+                  MCA Candidate {'\u2022'} Tezpur University
+                </span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.12] tracking-tight">
+                Reetik Sil
+                <span
+                  style={{ color: theme.accentPrimary }}
+                  className="block text-2xl sm:text-4xl font-bold mt-2"
+                >
+                  Software Engineer &amp; MCA Candidate
+                </span>
+              </h1>
+
+              <p
+                style={{ color: theme.textMuted }}
+                className="text-base sm:text-lg leading-relaxed max-w-xl"
+              >
+                Pursuing my Master of Computer Applications at{' '}
+                <strong style={{ color: theme.textPrimary }}>Tezpur University, Assam</strong>. I build{' '}
+                <strong style={{ color: theme.textPrimary }}>offline-first mobile apps</strong>,{' '}
+                <strong style={{ color: theme.textPrimary }}>full-stack web portals</strong>, and{' '}
+                <strong style={{ color: theme.textPrimary }}>applied computer vision</strong> pipelines with a focus on clean architecture.
+              </p>
+
+              {/* Primary Actions & Direct Links */}
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <a
                   href="#projects"
                   style={{
                     backgroundColor: theme.accentPrimary,
                     color: theme.isDark ? '#141E1B' : '#FFFFFF'
                   }}
-                  className="px-5 py-3 rounded-full font-semibold text-xs sm:text-sm shadow-xs hover:opacity-95 transition flex items-center justify-center gap-1.5"
+                  className="px-6 py-3.5 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition flex items-center gap-2"
                 >
                   <span>View Projects</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -2787,96 +2907,66 @@ export default function App() {
                     borderColor: theme.border,
                     color: theme.textPrimary
                   }}
-                  className="px-5 py-3 rounded-full border ring-1 ring-black/5 font-semibold text-xs sm:text-sm hover:shadow-xs transition flex items-center justify-center"
+                  className="px-6 py-3.5 rounded-full border ring-1 ring-black/5 font-semibold text-sm hover:shadow-xs transition"
                 >
                   Get in Touch
                 </a>
-              </div>
 
-              <div className="flex items-center gap-2 sm:ml-2">
-                {[
-                  {
-                    icon: Github,
-                    label: 'GitHub',
-                    href: 'https://github.com/reetiksil',
-                    external: true
-                  },
-                  {
-                    icon: Linkedin,
-                    label: 'LinkedIn',
-                    href: 'https://www.linkedin.com/in/reetiksil',
-                    external: true
-                  },
-                  {
-                    icon: Mail,
-                    label: 'Email',
-                    href: 'mailto:reetiksil100@gmail.com',
-                    external: false
-                  }
-                ].map((s) => {
-                  const IconComp = s.icon;
-                  return (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target={s.external ? '_blank' : undefined}
-                      rel={s.external ? 'noopener noreferrer' : undefined}
-                      title={s.label}
-                      aria-label={s.label}
-                      style={{
-                        backgroundColor: theme.surface,
-                        borderColor: theme.border,
-                        color: theme.textPrimary
-                      }}
-                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:opacity-80 transition"
-                    >
-                      <IconComp className="w-4 h-4" />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Clean 3-Column Credentials Strip */}
-            <div
-              style={{
-                backgroundColor: theme.surface,
-                borderColor: theme.border
-              }}
-              className="grid grid-cols-3 gap-2 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border ring-1 ring-black/5 shadow-2xs"
-            >
-              {[
-                { val: '7.92 CGPA', label: 'MCA • Tezpur Univ.' },
-                { val: '95.5% Dice', label: 'U-Net Lesion CV' },
-                { val: '3 Live Apps', label: 'Deployed on Vercel' }
-              ].map((stat) => (
-                <div key={stat.val} className="space-y-0.5 min-w-0">
-                  <div
-                    style={{ color: theme.accentPrimary }}
-                    className="text-xs sm:text-sm font-extrabold font-mono truncate"
-                  >
-                    {stat.val}
-                  </div>
-                  <div
-                    style={{ color: theme.textMuted }}
-                    className="text-[10px] sm:text-xs truncate"
-                  >
-                    {stat.label}
-                  </div>
+                <div className="flex items-center gap-2.5 sm:ml-2">
+                  {[
+                    {
+                      icon: Github,
+                      label: 'GitHub',
+                      href: 'https://github.com/reetiksil',
+                      external: true
+                    },
+                    {
+                      icon: Linkedin,
+                      label: 'LinkedIn',
+                      href: 'https://www.linkedin.com/in/reetiksil',
+                      external: true
+                    },
+                    {
+                      icon: Mail,
+                      label: 'Email',
+                      href: 'mailto:reetiksil100@gmail.com',
+                      external: false
+                    }
+                  ].map((s) => {
+                    const IconComp = s.icon;
+                    return (
+                      <a
+                        key={s.label}
+                        href={s.href}
+                        target={s.external ? '_blank' : undefined}
+                        rel={s.external ? 'noopener noreferrer' : undefined}
+                        title={s.label}
+                        aria-label={s.label}
+                        style={{
+                          backgroundColor: theme.surface,
+                          borderColor: theme.border,
+                          color: theme.textPrimary
+                        }}
+                        className="w-11 h-11 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:opacity-80 transition"
+                      >
+                        <IconComp className="w-4 h-4" />
+                      </a>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
-          </motion.div>
+              </div>
+            </motion.div>
 
-          {/* Right Serene Workspace Anchor */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={GENTLE_SPRING}
-            className="lg:col-span-5 pt-2 lg:pt-0"
-          >
-            <SereneWorkspaceIllustration theme={theme} breezeMode={breezeMode} />
-          </motion.div>
+            {/* Right Serene Workspace Anchor */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={GENTLE_SPRING}
+              className="lg:col-span-5"
+            >
+              <SereneWorkspaceIllustration theme={theme} breezeMode={breezeMode} />
+            </motion.div>
+          </div>
         </div>
       </section>
 
