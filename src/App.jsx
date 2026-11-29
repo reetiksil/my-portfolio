@@ -1904,12 +1904,12 @@ const PROJECTS_CATALOG = [
     accentKey: 'secondary',
     screenshots: [],
     summary:
-      'An end-to-end medical computer vision pipeline trained on dermoscopic datasets (ISIC / HAM10000), combining OpenCV hair-artifact removal with U-Net boundary segmentation and multi-class CNN classification.',
+      'An end-to-end deep learning pipeline on HAM10000 (10,015 dermoscopic images) pairing U-Net (ResNet34 encoder) lesion segmentation with EfficientNet-B3 and ConvNeXt-Tiny 7-class diagnosis.',
     highlights: [
-      'Automated preprocessing with morphological black-hat filtering and OpenCV inpainting for clean dermoscopic frames.',
-      'Pixel-level lesion mask generation via U-Net followed by multi-class malignancy classification.'
+      'U-Net with a pretrained ResNet34 encoder reached 95.5% Dice and 91.9% IoU on a held-out test set, masking background skin so the classifier learns strictly from lesion pixels.',
+      'Trained EfficientNet-B3 and ConvNeXt-Tiny with lesion-ID splitting, class-weighted loss, EMA weights, and TTA, reaching 81.6% balanced accuracy and 0.81 macro-F1.'
     ],
-    stack: ['Python', 'U-Net', 'CNNs', 'OpenCV', 'ISIC / HAM10000'],
+    stack: ['Python', 'PyTorch', 'U-Net (ResNet34)', 'ConvNeXt-Tiny', 'EfficientNet-B3', 'OpenCV'],
     links: []
   },
   {
@@ -2694,17 +2694,25 @@ export default function App() {
       ===================================================================== */}
       <section
         id="top"
-        className="relative z-20 pt-16 pb-24 sm:pt-24 sm:pb-32 max-w-6xl mx-auto px-4 sm:px-8"
+        className="relative z-20 pt-10 pb-16 sm:pt-20 sm:pb-28 max-w-6xl mx-auto px-4 sm:px-8 overflow-hidden"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        {/* Subtle Atmospheric Glow Behind Hero */}
+        <div
+          style={{
+            background: `radial-gradient(circle at 20% 25%, ${theme.accentPrimarySoft}, transparent 55%), radial-gradient(circle at 82% 65%, ${theme.accentSecondarySoft}, transparent 55%)`
+          }}
+          className="absolute inset-0 opacity-45 pointer-events-none -z-10"
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Editorial Column */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GENTLE_SPRING}
-            className="lg:col-span-7 space-y-8"
+            className="lg:col-span-7 space-y-6 sm:space-y-7"
           >
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMoodPopoverOpen(true)}
@@ -2712,7 +2720,7 @@ export default function App() {
                   backgroundColor: theme.accentPrimarySoft,
                   color: theme.accentPrimary
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:opacity-90 transition"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold cursor-pointer hover:opacity-90 transition"
               >
                 <span
                   className="w-2 h-2 rounded-full"
@@ -2723,59 +2731,69 @@ export default function App() {
                 </span>
               </button>
 
-              <span style={{ color: theme.textMuted }} className="text-xs font-medium">
-                MCA Candidate {'\u2022'} Tezpur University
-              </span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.12] tracking-tight">
-              Reetik Sil
               <span
-                style={{ color: theme.accentPrimary }}
-                className="block text-2xl sm:text-4xl font-bold mt-2"
-              >
-                Software Engineer &amp; MCA Candidate
-              </span>
-            </h1>
-
-            <p
-              style={{ color: theme.textMuted }}
-              className="text-base sm:text-lg leading-relaxed max-w-xl"
-            >
-              Pursuing my Master of Computer Applications at{' '}
-              <strong style={{ color: theme.textPrimary }}>Tezpur University, Assam</strong>. I build{' '}
-              <strong style={{ color: theme.textPrimary }}>offline-first mobile apps</strong>,{' '}
-              <strong style={{ color: theme.textPrimary }}>full-stack web portals</strong>, and{' '}
-              <strong style={{ color: theme.textPrimary }}>applied computer vision</strong> pipelines with a focus on clean architecture.
-            </p>
-
-            {/* Primary Actions & Direct Links */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
-                href="#projects"
-                style={{
-                  backgroundColor: theme.accentPrimary,
-                  color: theme.isDark ? '#141E1B' : '#FFFFFF'
-                }}
-                className="px-6 py-3.5 rounded-full font-semibold text-sm shadow-xs hover:opacity-95 transition flex items-center gap-2"
-              >
-                <span>View Projects</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-
-              <a
-                href="#contact"
                 style={{
                   backgroundColor: theme.surface,
                   borderColor: theme.border,
-                  color: theme.textPrimary
+                  color: theme.textMuted
                 }}
-                className="px-6 py-3.5 rounded-full border ring-1 ring-black/5 font-semibold text-sm hover:shadow-xs transition"
+                className="px-3 py-1 rounded-full border text-[11px] sm:text-xs font-medium"
               >
-                Get in Touch
-              </a>
+                Tezpur University {'\u2022'} Assam
+              </span>
+            </div>
 
-              <div className="flex items-center gap-2.5 sm:ml-2">
+            <div className="space-y-2.5">
+              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight">
+                Reetik Sil
+              </h1>
+              <p
+                style={{ color: theme.accentPrimary }}
+                className="text-xl sm:text-3xl lg:text-[32px] font-bold leading-snug tracking-tight"
+              >
+                Building Full-Stack Web, Mobile &amp; AI Systems.
+              </p>
+            </div>
+
+            <p
+              style={{ color: theme.textMuted }}
+              className="text-sm sm:text-lg leading-relaxed max-w-xl"
+            >
+              Master of Computer Applications (MCA) candidate crafting responsive{' '}
+              <strong style={{ color: theme.textPrimary }}>React &amp; Next.js</strong> web platforms,{' '}
+              <strong style={{ color: theme.textPrimary }}>offline-first mobile</strong> architectures, and{' '}
+              <strong style={{ color: theme.textPrimary }}>deep learning</strong> computer vision pipelines.
+            </p>
+
+            {/* Responsive Actions & Social Row */}
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
+                <a
+                  href="#projects"
+                  style={{
+                    backgroundColor: theme.accentPrimary,
+                    color: theme.isDark ? '#141E1B' : '#FFFFFF'
+                  }}
+                  className="px-5 py-3 rounded-full font-semibold text-xs sm:text-sm shadow-xs hover:opacity-95 transition flex items-center justify-center gap-1.5"
+                >
+                  <span>View Projects</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+
+                <a
+                  href="#contact"
+                  style={{
+                    backgroundColor: theme.surface,
+                    borderColor: theme.border,
+                    color: theme.textPrimary
+                  }}
+                  className="px-5 py-3 rounded-full border ring-1 ring-black/5 font-semibold text-xs sm:text-sm hover:shadow-xs transition flex items-center justify-center"
+                >
+                  Get in Touch
+                </a>
+              </div>
+
+              <div className="flex items-center gap-2 sm:ml-2">
                 {[
                   {
                     icon: Github,
@@ -2810,13 +2828,43 @@ export default function App() {
                         borderColor: theme.border,
                         color: theme.textPrimary
                       }}
-                      className="w-11 h-11 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:opacity-80 transition"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border ring-1 ring-black/5 flex items-center justify-center hover:opacity-80 transition"
                     >
                       <IconComp className="w-4 h-4" />
                     </a>
                   );
                 })}
               </div>
+            </div>
+
+            {/* Clean 3-Column Credentials Strip */}
+            <div
+              style={{
+                backgroundColor: theme.surface,
+                borderColor: theme.border
+              }}
+              className="grid grid-cols-3 gap-2 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border ring-1 ring-black/5 shadow-2xs"
+            >
+              {[
+                { val: '7.92 CGPA', label: 'MCA • Tezpur Univ.' },
+                { val: '95.5% Dice', label: 'U-Net Lesion CV' },
+                { val: '3 Live Apps', label: 'Deployed on Vercel' }
+              ].map((stat) => (
+                <div key={stat.val} className="space-y-0.5 min-w-0">
+                  <div
+                    style={{ color: theme.accentPrimary }}
+                    className="text-xs sm:text-sm font-extrabold font-mono truncate"
+                  >
+                    {stat.val}
+                  </div>
+                  <div
+                    style={{ color: theme.textMuted }}
+                    className="text-[10px] sm:text-xs truncate"
+                  >
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
             </div>
           </motion.div>
 
@@ -2825,7 +2873,7 @@ export default function App() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={GENTLE_SPRING}
-            className="lg:col-span-5"
+            className="lg:col-span-5 pt-2 lg:pt-0"
           >
             <SereneWorkspaceIllustration theme={theme} breezeMode={breezeMode} />
           </motion.div>
@@ -2939,68 +2987,57 @@ export default function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
-          {/* Left Column: Scrollable Project Index Matching Overview Height */}
-          <div className="lg:col-span-4 lg:relative">
-            <div className="max-h-[380px] lg:max-h-none lg:absolute lg:inset-0 overflow-y-auto pr-2 space-y-2.5">
-              {PROJECTS_CATALOG.map((project) => {
-                const isSelected = project.id === selectedProject.id;
-                const accent = getAccentPair(project.accentKey);
-                return (
-                  <button
-                    key={project.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedProjectId(project.id);
-                      if (projectViewTab === 'live' && !project.liveUrl) {
-                        setProjectViewTab('overview');
-                      }
-                      playSereneChime(soundEnabled, 'spark');
-                    }}
-                    style={{
-                      backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
-                      borderColor: isSelected ? accent.fg : theme.border
-                    }}
-                    className="w-full text-left p-4 rounded-2xl border ring-1 ring-black/5 transition-all cursor-pointer space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          style={{ backgroundColor: accent.bg, color: accent.fg }}
-                          className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
-                        >
-                          {project.num}
-                        </span>
-                        <span
-                          style={{ color: theme.textMuted }}
-                          className="text-[11px] font-mono truncate"
-                        >
-                          {project.status}
-                        </span>
-                      </div>
-                      <ChevronRight
-                        className="w-4 h-4 shrink-0 transition-transform"
-                        style={{
-                          color: isSelected ? accent.fg : theme.textMuted,
-                          transform: isSelected ? 'translateX(2px)' : 'none'
-                        }}
-                      />
-                    </div>
-
-                    <div>
-                      <h3 className="text-sm font-bold leading-snug">{project.shortTitle}</h3>
-                      <p style={{ color: theme.textMuted }} className="text-[11px] mt-0.5 truncate">
-                        {project.role}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+        <div className="space-y-6">
+          {/* Top Compact Project Selector Grid (Zero Empty Space) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {PROJECTS_CATALOG.map((project) => {
+              const isSelected = project.id === selectedProject.id;
+              const accent = getAccentPair(project.accentKey);
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedProjectId(project.id);
+                    if (projectViewTab === 'live' && !project.liveUrl) {
+                      setProjectViewTab('overview');
+                    }
+                    playSereneChime(soundEnabled, 'spark');
+                  }}
+                  style={{
+                    backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
+                    borderColor: isSelected ? accent.fg : theme.border
+                  }}
+                  className="text-left p-3.5 rounded-2xl border ring-1 ring-black/5 transition-all cursor-pointer space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span
+                      style={{ backgroundColor: accent.bg, color: accent.fg }}
+                      className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
+                    >
+                      {project.num}
+                    </span>
+                    <ChevronRight
+                      className="w-3.5 h-3.5 shrink-0 transition-transform"
+                      style={{
+                        color: isSelected ? accent.fg : theme.textMuted,
+                        transform: isSelected ? 'translateX(2px)' : 'none'
+                      }}
+                    />
+                  </div>
+                  <div className="text-xs font-bold leading-snug line-clamp-1">
+                    {project.shortTitle}
+                  </div>
+                  <div style={{ color: theme.textMuted }} className="text-[10px] font-mono truncate">
+                    {project.status}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right Column: Featured Project Detail (Overview / Live Preview / Repository) */}
-          <div className="lg:col-span-8">
+          {/* Full-Width Balanced Featured Project Detail Card */}
+          <div>
             <AnimatePresence mode="wait">
               <motion.div
                 key={selectedProject.id}
@@ -3092,67 +3129,69 @@ export default function App() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={SMOOTH_SPRING}
-                      className="space-y-5"
+                      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
                     >
-                      <ProjectScreenshotCarousel
-                        key={selectedProject.id}
-                        project={selectedProject}
-                        theme={theme}
-                      />
-
-                      <p
-                        style={{ color: theme.textMuted }}
-                        className="text-sm sm:text-base leading-relaxed"
-                      >
-                        {selectedProject.summary}
-                      </p>
-
-                      <div
-                        style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                        className="p-4 rounded-2xl border space-y-2.5"
-                      >
-                        <div className="text-xs font-bold uppercase tracking-wider opacity-75">
-                          Key Engineering Highlights
-                        </div>
-                        <ul style={{ color: theme.textMuted }} className="space-y-2 text-xs sm:text-sm">
-                          {selectedProject.highlights.map((bullet) => (
-                            <li key={bullet} className="flex items-start gap-2.5">
-                              <span
-                                style={{
-                                  color: getAccentPair(selectedProject.accentKey).fg
-                                }}
-                                className="font-bold mt-0.5"
-                              >
-                                {'\u2022'}
-                              </span>
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      <div className="lg:col-span-6">
+                        <ProjectScreenshotCarousel
+                          key={selectedProject.id}
+                          project={selectedProject}
+                          theme={theme}
+                        />
                       </div>
 
-                      <div className="flex flex-wrap gap-2">
-                        {selectedProject.stack.map((tag) => (
-                          <span
-                            key={tag}
-                            style={{
-                              backgroundColor: theme.bgPrimary,
-                              borderColor: theme.border,
-                              color: theme.textPrimary
-                            }}
-                            className="px-3 py-1 rounded-xl border text-xs font-medium"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      {selectedProject.links.length > 0 && (
-                        <div
-                          style={{ borderColor: theme.border }}
-                          className="pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+                      <div className="lg:col-span-6 space-y-4">
+                        <p
+                          style={{ color: theme.textMuted }}
+                          className="text-sm leading-relaxed"
                         >
-                          <div className="flex flex-wrap items-center gap-2">
+                          {selectedProject.summary}
+                        </p>
+
+                        <div
+                          style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                          className="p-4 rounded-2xl border space-y-2"
+                        >
+                          <div className="text-[11px] font-bold uppercase tracking-wider opacity-75">
+                            Key Engineering Highlights
+                          </div>
+                          <ul style={{ color: theme.textMuted }} className="space-y-1.5 text-xs">
+                            {selectedProject.highlights.map((bullet) => (
+                              <li key={bullet} className="flex items-start gap-2">
+                                <span
+                                  style={{
+                                    color: getAccentPair(selectedProject.accentKey).fg
+                                  }}
+                                  className="font-bold mt-0.5"
+                                >
+                                  {'\u2022'}
+                                </span>
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedProject.stack.map((tag) => (
+                            <span
+                              key={tag}
+                              style={{
+                                backgroundColor: theme.bgPrimary,
+                                borderColor: theme.border,
+                                color: theme.textPrimary
+                              }}
+                              className="px-2.5 py-1 rounded-xl border text-[11px] font-medium"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+
+                        {selectedProject.links.length > 0 && (
+                          <div
+                            style={{ borderColor: theme.border }}
+                            className="pt-3 border-t flex flex-wrap items-center gap-2"
+                          >
                             {selectedProject.links.map((link) => (
                               <a
                                 key={link.label}
@@ -3171,8 +3210,8 @@ export default function App() {
                               </a>
                             ))}
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </motion.div>
                   )}
 
@@ -3196,7 +3235,11 @@ export default function App() {
                       exit={{ opacity: 0, y: -6 }}
                       transition={SMOOTH_SPRING}
                     >
-                      <ProjectRepoViewer project={selectedProject} theme={theme} />
+                      <ProjectRepoViewer
+                        key={selectedProject.id}
+                        project={selectedProject}
+                        theme={theme}
+                      />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -3683,7 +3726,7 @@ export default function App() {
       </footer>
 
       {/* =====================================================================
-          CLEAN RESUME SUMMARY MODAL
+          OVERLEAF RESUME PDF MODAL
       ===================================================================== */}
       <AnimatePresence>
         {resumeOpen && (
@@ -3691,7 +3734,7 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.96, y: 10 }}
@@ -3703,71 +3746,66 @@ export default function App() {
                 borderColor: theme.border,
                 color: theme.textPrimary
               }}
-              className="w-full max-w-2xl rounded-3xl border p-6 sm:p-8 shadow-xl max-h-[90vh] overflow-y-auto space-y-6"
+              className="w-full max-w-4xl rounded-3xl border p-5 sm:p-6 shadow-xl max-h-[92vh] flex flex-col gap-4"
             >
               <div
                 style={{ borderColor: theme.border }}
-                className="flex items-start justify-between border-b pb-4"
+                className="flex items-center justify-between border-b pb-3.5 gap-3"
               >
                 <div>
-                  <h3 className="text-xl font-bold">Reetik Sil - Resume Snapshot</h3>
+                  <h3 className="text-lg sm:text-xl font-bold">Reetik Sil - Resume</h3>
                   <p style={{ color: theme.textMuted }} className="text-xs mt-0.5">
-                    Full-Stack Web • Offline-First Mobile • Applied AI/ML
+                    MCA Candidate (Tezpur University) • Jorhat, Assam
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setResumeOpen(false)}
-                  style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                  className="p-2 rounded-full border cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-4 text-xs sm:text-sm">
-                <div
-                  style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                  className="p-4 rounded-2xl border space-y-1"
-                >
-                  <div className="font-bold">Education &amp; Focus</div>
-                  <p style={{ color: theme.textMuted }}>
-                    Master of Computer Applications (MCA) • Tezpur University, Assam, India. Building offline-first mobile apps, full-stack web portals, and applied computer vision pipelines.
-                  </p>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="font-bold">Key Engineering Projects</div>
-                  {PROJECTS_CATALOG.map((p) => (
-                    <div
-                      key={p.id}
-                      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                      className="p-3.5 rounded-2xl border"
-                    >
-                      <strong>
-                        {p.num}. {p.title}:
-                      </strong>{' '}
-                      <span style={{ color: theme.textMuted }}>{p.summary}</span>
-                    </div>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <a
+                    href="/Reetik_Sil_Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      backgroundColor: theme.bgPrimary,
+                      borderColor: theme.border,
+                      color: theme.textPrimary
+                    }}
+                    className="hidden sm:flex px-3.5 py-2 rounded-full border text-xs font-semibold items-center gap-1.5 hover:opacity-85 transition"
+                  >
+                    <span>Open Tab</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href="/Reetik_Sil_Resume.pdf"
+                    download="Reetik_Sil_Resume.pdf"
+                    style={{
+                      backgroundColor: theme.accentPrimary,
+                      color: theme.isDark ? '#141E1B' : '#FFFFFF'
+                    }}
+                    className="px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 hover:opacity-95 transition"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download PDF</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(false)}
+                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                    className="p-2 rounded-full border cursor-pointer"
+                    aria-label="Close resume modal"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
               <div
                 style={{ borderColor: theme.border }}
-                className="pt-4 border-t flex justify-end gap-3"
+                className="w-full h-[68vh] rounded-2xl border overflow-hidden bg-white"
               >
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  style={{
-                    backgroundColor: theme.accentPrimary,
-                    color: theme.isDark ? '#141E1B' : '#FFFFFF'
-                  }}
-                  className="px-5 py-2.5 rounded-full font-semibold text-xs flex items-center gap-2 cursor-pointer"
-                >
-                  <Download className="w-4 h-4" /> Print / Save PDF
-                </button>
+                <iframe
+                  src="/Reetik_Sil_Resume.pdf"
+                  title="Reetik Sil Overleaf Resume"
+                  className="w-full h-full border-0"
+                />
               </div>
             </motion.div>
           </motion.div>
