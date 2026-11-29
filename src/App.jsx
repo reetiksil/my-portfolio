@@ -1,9 +1,10 @@
 ﻿import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import avatarLogo from './assets/avatar-logo.jpg';
 import {
   ProjectLivePreview,
   ProjectRepoViewer,
-  ProjectImagePlaceholder
+  ProjectScreenshotCarousel
 } from './ProjectDemos';
 import {
   BrainCircuit,
@@ -555,8 +556,8 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
       };
     });
 
-    // Ambient luminous motes (Fireflies at night, Dewdrops in morning, Pollen in sunlit, Dusk motes in twilight)
-    const moteCount = isNight ? 10 : isTwilight || isMorning || isSunlit ? 6 : 4;
+    // Ambient luminous motes (reduced for a cleaner, calmer backdrop)
+    const moteCount = isNight ? 5 : isTwilight || isMorning || isSunlit ? 3 : 2;
     const motes = Array.from({ length: moteCount }, (_, i) => ({
       id: i,
       x: Math.random() * width,
@@ -582,7 +583,7 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
     // Subtle twinkling stars for Starlit Moss & Twilight modes
     const stars =
       isNight || isTwilight
-        ? Array.from({ length: isNight ? 24 : 9 }, (_, i) => ({
+        ? Array.from({ length: isNight ? 14 : 6 }, (_, i) => ({
             x: Math.random() * width,
             y: Math.random() * (height * 0.55),
             r: 0.8 + Math.random() * 1.4,
@@ -1855,12 +1856,30 @@ const PROJECTS_CATALOG = [
     id: 'sunlit-pages',
     num: '01',
     repoName: 'sunlit-pages',
-    liveUrl: null,
+    liveUrl: 'https://sunlit-pages.vercel.app',
     title: 'Sunlit Pages - Distraction-Free Reading Room',
     shortTitle: 'Sunlit Pages',
     role: 'Full-Stack Web App | Next.js & TypeScript',
-    status: 'Featured Project',
+    status: 'Live on Vercel',
     accentKey: 'primary',
+    screenshots: [
+      {
+        src: 'https://raw.githubusercontent.com/reetiksil/sunlit-pages/main/docs/images/hero.png',
+        caption: 'Sunlit Pages - Landing & Quiet Reading Sanctuary'
+      },
+      {
+        src: 'https://raw.githubusercontent.com/reetiksil/sunlit-pages/main/docs/images/catalog.png',
+        caption: 'Story Catalog & Genre Discovery'
+      },
+      {
+        src: 'https://raw.githubusercontent.com/reetiksil/sunlit-pages/main/docs/images/reader.png',
+        caption: 'Immersive Reader with Calibrated Themes & Typography'
+      },
+      {
+        src: 'https://raw.githubusercontent.com/reetiksil/sunlit-pages/main/docs/images/admin-studio.png',
+        caption: 'Curator & Admin Studio Dashboard'
+      }
+    ],
     summary:
       'A quiet reading room for web fiction and personal EPUB/PDF documents, featuring 5 calibrated reading themes, 5 typography presets, genre-aware ambient animations, and a curator studio.',
     highlights: [
@@ -1868,7 +1887,10 @@ const PROJECTS_CATALOG = [
       'Local browser EPUB/PDF reader, instrumental soundscapes, and viewport-isolated ambient presets tested with Vitest and Playwright.'
     ],
     stack: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Vitest', 'Playwright'],
-    links: [{ label: 'GitHub Repo', href: 'https://github.com/reetiksil/sunlit-pages' }]
+    links: [
+      { label: 'Live Site', href: 'https://sunlit-pages.vercel.app' },
+      { label: 'GitHub Repo', href: 'https://github.com/reetiksil/sunlit-pages' }
+    ]
   },
   {
     id: 'skin-lesion',
@@ -1880,6 +1902,7 @@ const PROJECTS_CATALOG = [
     role: 'MCA Minor Project | Medical CV / Deep Learning',
     status: 'Active Research',
     accentKey: 'secondary',
+    screenshots: [],
     summary:
       'An end-to-end medical computer vision pipeline trained on dermoscopic datasets (ISIC / HAM10000), combining OpenCV hair-artifact removal with U-Net boundary segmentation and multi-class CNN classification.',
     highlights: [
@@ -1899,6 +1922,7 @@ const PROJECTS_CATALOG = [
     role: '3-Person Group Project | Role: Backend Cloud & RBAC',
     status: 'v1.0.0 | Expo / RN',
     accentKey: 'tertiary',
+    screenshots: [],
     summary:
       'A 3-person MCA React Native (Expo SDK 58) Digital Census platform for low-connectivity field teams, where I designed and implemented the Supabase cloud backend and Role-Based Access Control (RBAC).',
     highlights: [
@@ -1918,6 +1942,12 @@ const PROJECTS_CATALOG = [
     role: 'Frontend Web App | React 19 & Kitsu API',
     status: 'Live on Vercel',
     accentKey: 'primary',
+    screenshots: [
+      {
+        src: 'https://github.com/user-attachments/assets/139c1bc7-c345-4cd7-8694-4463c0bf1c28',
+        caption: 'AnimeFinder - Search, Filters & Streaming Platform Detection'
+      }
+    ],
     summary:
       'A fast anime discovery web app built with React 19 and Vite that searches the Kitsu REST API, detects legal streaming platforms, and surfaces on-device personalized recommendations.',
     highlights: [
@@ -1940,6 +1970,7 @@ const PROJECTS_CATALOG = [
     role: 'Full-Stack Web App | Public Site + Admin Dashboard',
     status: 'Live on Vercel',
     accentKey: 'secondary',
+    screenshots: [],
     summary:
       'A responsive React & Vite web application for an Art & Craft school, featuring a public-facing student website alongside an administrative dashboard for dynamic content management.',
     highlights: [
@@ -1965,6 +1996,7 @@ const PROJECTS_CATALOG = [
     role: 'Desktop App | Python, CustomTkinter & Edge-TTS',
     status: 'Complete',
     accentKey: 'tertiary',
+    screenshots: [],
     summary:
       'A modular Python desktop Weather Assistant built with CustomTkinter that fetches real-time city weather via REST API and delivers voice announcements using Microsoft Edge TTS and Pygame.',
     highlights: [
@@ -2180,7 +2212,7 @@ export default function App() {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard?.writeText('reetiksil@github.com');
+    navigator.clipboard?.writeText('reetiksil100@gmail.com');
     setCopiedEmail(true);
     playSereneChime(soundEnabled, 'spark');
     setTimeout(() => setCopiedEmail(false), 2500);
@@ -2188,7 +2220,17 @@ export default function App() {
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    if (!contactState.name || !contactState.email || !contactState.message) return;
+    const name = contactState.name.trim();
+    const email = contactState.email.trim();
+    const message = contactState.message.trim();
+    if (!name || !email || !message) return;
+
+    const subject = encodeURIComponent(`[Portfolio] ${contactState.topic} - ${name}`);
+    const body = encodeURIComponent(
+      `${message}\n\n---\nFrom: ${name}\nReply-To: ${email}`
+    );
+    window.location.href = `mailto:reetiksil100@gmail.com?subject=${subject}&body=${body}`;
+
     setMessageSent(true);
     playSereneChime(soundEnabled, 'chime');
     setTimeout(() => {
@@ -2296,17 +2338,21 @@ export default function App() {
             {/* Brand */}
             <a
               href="#top"
-              onClick={() => setActiveNav('top')}
+              onClick={() => {
+                navClickLockRef.current = Date.now() + 800;
+                setActiveNav('top');
+              }}
               className="flex items-center gap-2.5 pl-0.5 pr-2 py-0.5 rounded-full shrink-0"
             >
               <div
-                style={{
-                  backgroundColor: theme.accentPrimarySoft,
-                  color: theme.accentPrimary
-                }}
-                className="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-xs"
+                style={{ borderColor: theme.border }}
+                className="w-8 h-8 rounded-full overflow-hidden border shrink-0"
               >
-                RS
+                <img
+                  src={avatarLogo}
+                  alt="Reetik Sil"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <span className="hidden sm:inline font-bold text-sm tracking-tight">
                 Reetik Sil
@@ -2737,8 +2783,18 @@ export default function App() {
                     href: 'https://github.com/reetiksil',
                     external: true
                   },
-                  { icon: Linkedin, label: 'LinkedIn', href: '#contact', external: false },
-                  { icon: Mail, label: 'Email', href: '#contact', external: false }
+                  {
+                    icon: Linkedin,
+                    label: 'LinkedIn',
+                    href: 'https://www.linkedin.com/in/reetiksil',
+                    external: true
+                  },
+                  {
+                    icon: Mail,
+                    label: 'Email',
+                    href: 'mailto:reetiksil100@gmail.com',
+                    external: false
+                  }
                 ].map((s) => {
                   const IconComp = s.icon;
                   return (
@@ -2794,36 +2850,36 @@ export default function App() {
                 Currently Focused On
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-                Mobile, Web &amp; Applied Vision
+                Core Engineering Areas
               </h2>
             </div>
             <p style={{ color: theme.textMuted }} className="text-xs sm:text-sm max-w-md">
-              Shipping practical software across offline-first mobile, full-stack web, and medical imaging.
+              Where I spend most of my time building, learning, and shipping software.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
-                icon: RefreshCw,
-                title: 'Offline-First Mobile',
-                tag: 'React Native & Expo',
-                accentKey: 'tertiary',
-                desc: 'Building reliable local persistence with AsyncStorage, NetInfo connectivity detection, and two-way Supabase synchronization for field teams.'
+                icon: Layers,
+                title: 'Full-Stack Web Development',
+                tag: 'Next.js • React • TypeScript',
+                accentKey: 'primary',
+                desc: 'Building responsive, accessible web applications and admin dashboards with Tailwind CSS, Framer Motion, and automated testing (Vitest & Playwright).'
               },
               {
-                icon: Smartphone,
-                title: 'Full-Stack Web Apps',
-                tag: 'Next.js, React & Vite',
-                accentKey: 'primary',
-                desc: 'Creating responsive React and Next.js portals—from distraction-free reading rooms to public school sites with admin dashboards.'
+                icon: RefreshCw,
+                title: 'Mobile & Cloud Backend',
+                tag: 'React Native • Supabase • RBAC',
+                accentKey: 'tertiary',
+                desc: 'Designing offline-first mobile data flows with AsyncStorage, connectivity-aware sync, and role-based access control backed by Supabase.'
               },
               {
                 icon: BrainCircuit,
-                title: 'Applied Medical CV',
-                tag: 'Deep Learning',
+                title: 'Computer Vision & Python',
+                tag: 'Python • U-Net • OpenCV',
                 accentKey: 'secondary',
-                desc: 'Combining OpenCV artifact removal, U-Net lesion segmentation, and CNN classification on dermoscopic datasets.'
+                desc: 'Applying deep learning for biomedical image segmentation and classification alongside modular Python desktop utilities.'
               }
             ].map((item) => {
               const IconComp = item.icon;
@@ -2883,62 +2939,64 @@ export default function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Compact Scrollable Project Index */}
-          <div className="lg:col-span-4 max-h-[420px] lg:max-h-[560px] overflow-y-auto pr-2 space-y-2.5">
-            {PROJECTS_CATALOG.map((project) => {
-              const isSelected = project.id === selectedProject.id;
-              const accent = getAccentPair(project.accentKey);
-              return (
-                <button
-                  key={project.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedProjectId(project.id);
-                    if (projectViewTab === 'live' && !project.liveUrl) {
-                      setProjectViewTab('overview');
-                    }
-                    playSereneChime(soundEnabled, 'spark');
-                  }}
-                  style={{
-                    backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
-                    borderColor: isSelected ? accent.fg : theme.border
-                  }}
-                  className="w-full text-left p-4 rounded-2xl border ring-1 ring-black/5 transition-all cursor-pointer space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        style={{ backgroundColor: accent.bg, color: accent.fg }}
-                        className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
-                      >
-                        {project.num}
-                      </span>
-                      <span
-                        style={{ color: theme.textMuted }}
-                        className="text-[11px] font-mono truncate"
-                      >
-                        {project.status}
-                      </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
+          {/* Left Column: Scrollable Project Index Matching Overview Height */}
+          <div className="lg:col-span-4 lg:relative">
+            <div className="max-h-[380px] lg:max-h-none lg:absolute lg:inset-0 overflow-y-auto pr-2 space-y-2.5">
+              {PROJECTS_CATALOG.map((project) => {
+                const isSelected = project.id === selectedProject.id;
+                const accent = getAccentPair(project.accentKey);
+                return (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedProjectId(project.id);
+                      if (projectViewTab === 'live' && !project.liveUrl) {
+                        setProjectViewTab('overview');
+                      }
+                      playSereneChime(soundEnabled, 'spark');
+                    }}
+                    style={{
+                      backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
+                      borderColor: isSelected ? accent.fg : theme.border
+                    }}
+                    className="w-full text-left p-4 rounded-2xl border ring-1 ring-black/5 transition-all cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          style={{ backgroundColor: accent.bg, color: accent.fg }}
+                          className="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold"
+                        >
+                          {project.num}
+                        </span>
+                        <span
+                          style={{ color: theme.textMuted }}
+                          className="text-[11px] font-mono truncate"
+                        >
+                          {project.status}
+                        </span>
+                      </div>
+                      <ChevronRight
+                        className="w-4 h-4 shrink-0 transition-transform"
+                        style={{
+                          color: isSelected ? accent.fg : theme.textMuted,
+                          transform: isSelected ? 'translateX(2px)' : 'none'
+                        }}
+                      />
                     </div>
-                    <ChevronRight
-                      className="w-4 h-4 shrink-0 transition-transform"
-                      style={{
-                        color: isSelected ? accent.fg : theme.textMuted,
-                        transform: isSelected ? 'translateX(2px)' : 'none'
-                      }}
-                    />
-                  </div>
 
-                  <div>
-                    <h3 className="text-sm font-bold leading-snug">{project.shortTitle}</h3>
-                    <p style={{ color: theme.textMuted }} className="text-[11px] mt-0.5 truncate">
-                      {project.role}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
+                    <div>
+                      <h3 className="text-sm font-bold leading-snug">{project.shortTitle}</h3>
+                      <p style={{ color: theme.textMuted }} className="text-[11px] mt-0.5 truncate">
+                        {project.role}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Right Column: Featured Project Detail (Overview / Live Preview / Repository) */}
@@ -3036,7 +3094,11 @@ export default function App() {
                       transition={SMOOTH_SPRING}
                       className="space-y-5"
                     >
-                      <ProjectImagePlaceholder project={selectedProject} theme={theme} />
+                      <ProjectScreenshotCarousel
+                        key={selectedProject.id}
+                        project={selectedProject}
+                        theme={theme}
+                      />
 
                       <p
                         style={{ color: theme.textMuted }}
@@ -3360,7 +3422,7 @@ export default function App() {
                   className="px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 hover:opacity-90 transition cursor-pointer"
                 >
                   <Mail className="w-4 h-4" style={{ color: theme.accentPrimary }} />
-                  <span className="font-mono">reetiksil@github.com</span>
+                  <span className="font-mono">reetiksil100@gmail.com</span>
                   {copiedEmail ? (
                     <Check className="w-4 h-4" style={{ color: theme.accentPrimary }} />
                   ) : (
@@ -3377,7 +3439,19 @@ export default function App() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  href="mailto:reetiksil100@gmail.com"
+                  style={{
+                    backgroundColor: theme.bgPrimary,
+                    borderColor: theme.border,
+                    color: theme.textPrimary
+                  }}
+                  className="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 hover:opacity-85 transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email Directly</span>
+                </a>
                 <a
                   href="https://github.com/reetiksil"
                   target="_blank"
@@ -3393,7 +3467,9 @@ export default function App() {
                   <span>GitHub</span>
                 </a>
                 <a
-                  href="#contact"
+                  href="https://www.linkedin.com/in/reetiksil"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   style={{
                     backgroundColor: theme.bgPrimary,
                     borderColor: theme.border,
@@ -3574,15 +3650,16 @@ export default function App() {
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
-            <span
-              style={{
-                backgroundColor: theme.accentPrimarySoft,
-                color: theme.accentPrimary
-              }}
-              className="w-7 h-7 rounded-full font-bold flex items-center justify-center"
+            <div
+              style={{ borderColor: theme.border }}
+              className="w-7 h-7 rounded-full overflow-hidden border shrink-0"
             >
-              RS
-            </span>
+              <img
+                src={avatarLogo}
+                alt="Reetik Sil"
+                className="w-full h-full object-cover"
+              />
+            </div>
             <span className="font-semibold">
               Reetik Sil • MCA, Tezpur University • Mobile, Web &amp; AI/ML
             </span>

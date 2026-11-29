@@ -6,7 +6,9 @@ import {
   Github,
   Globe,
   Eye,
-  Loader2
+  Loader2,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 // ============================================================================
@@ -258,34 +260,128 @@ export const ProjectRepoViewer = ({ project, theme }) => {
 };
 
 // ============================================================================
-// OVERVIEW SCREENSHOT PLACEHOLDER
+// OVERVIEW SCREENSHOT CAROUSEL (REAL SCREENSHOTS + MANUAL PLACEHOLDER)
 // ============================================================================
 
-export const ProjectImagePlaceholder = ({ project, theme }) => (
-  <div
-    style={{
-      backgroundColor: theme.bgPrimary,
-      borderColor: theme.border
-    }}
-    className="w-full aspect-video rounded-2xl border overflow-hidden relative flex flex-col items-center justify-center p-6 text-center"
-  >
-    <div
-      style={{
-        background: `radial-gradient(circle at 30% 30%, ${theme.accentPrimarySoft}, transparent 65%), radial-gradient(circle at 75% 75%, ${theme.accentSecondarySoft}, transparent 65%)`
-      }}
-      className="absolute inset-0 opacity-80 pointer-events-none"
-    />
-    <div className="relative z-10 space-y-2 max-w-sm">
+export const ProjectScreenshotCarousel = ({ project, theme }) => {
+  const slides = project.screenshots || [];
+  const [index, setIndex] = useState(0);
+
+  if (slides.length === 0) {
+    return (
       <div
-        style={{ backgroundColor: theme.surface, borderColor: theme.border, color: theme.accentPrimary }}
-        className="w-11 h-11 rounded-2xl border mx-auto flex items-center justify-center shadow-2xs"
+        style={{
+          backgroundColor: theme.bgPrimary,
+          borderColor: theme.border
+        }}
+        className="w-full aspect-video rounded-2xl border overflow-hidden relative flex flex-col items-center justify-center p-6 text-center"
       >
-        <Eye className="w-5 h-5" />
+        <div
+          style={{
+            background: `radial-gradient(circle at 30% 30%, ${theme.accentPrimarySoft}, transparent 65%), radial-gradient(circle at 75% 75%, ${theme.accentSecondarySoft}, transparent 65%)`
+          }}
+          className="absolute inset-0 opacity-80 pointer-events-none"
+        />
+        <div className="relative z-10 space-y-2 max-w-sm">
+          <div
+            style={{ backgroundColor: theme.surface, borderColor: theme.border, color: theme.accentPrimary }}
+            className="w-11 h-11 rounded-2xl border mx-auto flex items-center justify-center shadow-2xs"
+          >
+            <Eye className="w-5 h-5" />
+          </div>
+          <div className="text-xs font-bold">{project.title}</div>
+          <div style={{ color: theme.textMuted }} className="text-[11px] font-mono">
+            Screenshots can be added to this project&apos;s screenshots[] array
+          </div>
+        </div>
       </div>
-      <div className="text-xs font-bold">{project.title}</div>
-      <div style={{ color: theme.textMuted }} className="text-[11px] font-mono">
-        Project preview placeholder - {project.shortTitle}
+    );
+  }
+
+  const safeIndex = index % slides.length;
+  const current = slides[safeIndex];
+
+  const handlePrev = () => {
+    setIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  const handleNext = () => {
+    setIndex((prev) => (prev + 1) % slides.length);
+  };
+
+  return (
+    <div
+      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+      className="w-full rounded-2xl border overflow-hidden relative group"
+    >
+      <div className="aspect-video w-full relative overflow-hidden bg-black/5">
+        <img
+          src={current.src}
+          alt={current.caption || project.title}
+          className="w-full h-full object-cover object-top transition-opacity duration-300"
+          loading="lazy"
+        />
+
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous screenshot"
+              style={{
+                backgroundColor: theme.surfaceElevated,
+                borderColor: theme.border,
+                color: theme.textPrimary
+              }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border shadow-md flex items-center justify-center opacity-85 hover:opacity-100 transition cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next screenshot"
+              style={{
+                backgroundColor: theme.surfaceElevated,
+                borderColor: theme.border,
+                color: theme.textPrimary
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border shadow-md flex items-center justify-center opacity-85 hover:opacity-100 transition cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Caption & Dot Indicators */}
+      <div
+        style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+        className="px-4 py-2.5 border-t flex items-center justify-between gap-3"
+      >
+        <span style={{ color: theme.textMuted }} className="text-[11px] font-medium truncate">
+          {current.caption || `${project.shortTitle} (${safeIndex + 1}/${slides.length})`}
+        </span>
+
+        {slides.length > 1 && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            {slides.map((s, idx) => (
+              <button
+                key={s.src}
+                type="button"
+                onClick={() => setIndex(idx)}
+                aria-label={`View screenshot ${idx + 1}`}
+                style={{
+                  backgroundColor:
+                    idx === safeIndex ? theme.accentPrimary : theme.border
+                }}
+                className="w-2 h-2 rounded-full transition-all cursor-pointer"
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
-  </div>
-);
+  );
+};
