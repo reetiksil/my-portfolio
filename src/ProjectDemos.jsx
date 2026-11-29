@@ -11,8 +11,141 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft
+  ArrowLeft,
+  BookOpen,
+  Award,
+  BarChart3,
+  Download,
+  Smartphone
 } from 'lucide-react';
+
+// ============================================================================
+// LIVE GITHUB LATEST RELEASE FETCHER & DOWNLOAD BUTTON
+// ============================================================================
+
+const latestReleaseCache = new Map();
+
+function useLatestGitHubRelease(repo) {
+  const [fetchedMap, setFetchedMap] = useState({});
+
+  useEffect(() => {
+    if (!repo || latestReleaseCache.has(repo)) return;
+
+    let cancelled = false;
+
+    fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github.v3+json' }
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Release fetch failed');
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const primaryAsset =
+          assets.find((a) => /\.apk$/i.test(a.name)) ||
+          assets.find((a) => /\.(ipa|zip|aab)$/i.test(a.name)) ||
+          assets[0] ||
+          null;
+
+        const nextRelease = {
+          loading: false,
+          version: data.tag_name || data.name || 'Latest',
+          downloadUrl:
+            primaryAsset?.browser_download_url ||
+            data.html_url ||
+            `https://github.com/${repo}/releases/latest`,
+          releaseUrl: data.html_url || `https://github.com/${repo}/releases/latest`,
+          assetName: primaryAsset?.name || 'App Release',
+          sizeBytes: primaryAsset?.size || null
+        };
+        latestReleaseCache.set(repo, nextRelease);
+        setFetchedMap((prev) => ({ ...prev, [repo]: nextRelease }));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const fallback = {
+          loading: false,
+          version: 'Latest',
+          downloadUrl: `https://github.com/${repo}/releases/latest`,
+          releaseUrl: `https://github.com/${repo}/releases/latest`,
+          assetName: 'Latest Release',
+          sizeBytes: null
+        };
+        latestReleaseCache.set(repo, fallback);
+        setFetchedMap((prev) => ({ ...prev, [repo]: fallback }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [repo]);
+
+  if (repo && (latestReleaseCache.get(repo) || fetchedMap[repo])) {
+    return latestReleaseCache.get(repo) || fetchedMap[repo];
+  }
+
+  return {
+    loading: Boolean(repo),
+    version: null,
+    downloadUrl: repo ? `https://github.com/${repo}/releases/latest` : null,
+    releaseUrl: repo ? `https://github.com/${repo}/releases/latest` : null,
+    assetName: null,
+    sizeBytes: null
+  };
+}
+
+export const LatestReleaseDownloadButton = ({ repo, theme, variant = 'solid' }) => {
+  const release = useLatestGitHubRelease(repo);
+  if (!repo) return null;
+
+  const sizeLabel = release.sizeBytes
+    ? `${(release.sizeBytes / (1024 * 1024)).toFixed(1)} MB`
+    : null;
+  const versionText = release.loading ? 'Fetching...' : release.version || 'Latest';
+  const isSolid = variant === 'solid';
+
+  return (
+    <a
+      href={release.downloadUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={
+        sizeLabel
+          ? `Download ${release.assetName} (${sizeLabel}) — ${versionText} from ${repo}`
+          : `Download latest release (${versionText}) from ${repo}`
+      }
+      style={
+        isSolid
+          ? {
+              backgroundColor: theme.accentSecondary,
+              color: theme.isDark ? '#141E1B' : '#FFFFFF'
+            }
+          : {
+              backgroundColor: theme.bgPrimary,
+              borderColor: theme.border,
+              color: theme.textPrimary
+            }
+      }
+      className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition shadow-2xs shrink-0 ${
+        isSolid ? '' : 'border'
+      }`}
+    >
+      <Download className="w-3.5 h-3.5 shrink-0" />
+      <span>Download App</span>
+      <span
+        style={{
+          backgroundColor: isSolid ? 'rgba(255,255,255,0.22)' : theme.accentSecondarySoft,
+          color: isSolid ? (theme.isDark ? '#141E1B' : '#FFFFFF') : theme.accentSecondary
+        }}
+        className="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold leading-none"
+      >
+        {versionText}
+      </span>
+    </a>
+  );
+};
 
 // ============================================================================
 // PARTIAL LIVE SITE PREVIEW (IFRAME FOR PROJECTS WITH DEPLOYED URLS)
@@ -125,7 +258,8 @@ export const ProjectRepoViewer = ({ project, theme }) => {
       try {
         const apiPath = currentPath ? `/${currentPath}` : '';
         const treeRes = await fetch(
-          `https://api.github.com/repos/reetiksil/${project.repoName}/contents${apiPath}`
+          `https://api.github.com/repos/reetiksil/${project.repoName}/contents${apiPath}`,
+          { cache: 'no-store' }
         );
         if (!treeRes.ok) throw new Error('Unable to load repository contents');
         const treeData = await treeRes.json();
@@ -136,7 +270,10 @@ export const ProjectRepoViewer = ({ project, theme }) => {
             ? treeData.find((f) => f.name.toLowerCase() === 'readme.md')
             : null;
           if (readmeItem?.download_url) {
-            const rRes = await fetch(readmeItem.download_url);
+            const readmeUrl = readmeItem.sha
+              ? `${readmeItem.download_url}?sha=${encodeURIComponent(readmeItem.sha)}`
+              : readmeItem.download_url;
+            const rRes = await fetch(readmeUrl, { cache: 'no-store' });
             if (rRes.ok) readmeText = await rRes.text();
           }
         }
@@ -523,12 +660,175 @@ export const ProjectRepoViewer = ({ project, theme }) => {
 };
 
 // ============================================================================
+// STYLED MOBILE DEVICE SHOWCASE (FOR PORTRAIT MOBILE APP FLOWS)
+// ============================================================================
+
+export const ProjectMobileShowcase = ({ project, theme }) => {
+  const screens = project.mobileScreens || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  if (screens.length === 0) return null;
+
+  const safeIndex = activeIndex % screens.length;
+  const activeScreen = screens[safeIndex];
+  const nextScreen = screens[(safeIndex + 1) % screens.length];
+
+  return (
+    <div
+      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+      className="w-full rounded-2xl border overflow-hidden relative"
+    >
+      {/* Subtle Atmospheric Stage Backdrop */}
+      <div
+        style={{
+          background: `radial-gradient(circle at 22% 35%, ${theme.accentTertiarySoft || theme.accentPrimarySoft}, transparent 60%), radial-gradient(circle at 82% 75%, ${theme.accentSecondarySoft}, transparent 60%)`
+        }}
+        className="absolute inset-0 opacity-70 pointer-events-none"
+      />
+
+      {/* Top Stage Header */}
+      <div
+        style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+        className="relative z-10 px-4 py-2.5 border-b flex items-center justify-between gap-2"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Smartphone className="w-3.5 h-3.5 shrink-0" style={{ color: theme.accentPrimary }} />
+          <span className="text-[11px] font-bold truncate">Mobile Interface Walkthrough</span>
+        </div>
+        <span
+          style={{
+            backgroundColor: theme.bgPrimary,
+            borderColor: theme.border,
+            color: theme.textMuted
+          }}
+          className="px-2 py-0.5 rounded-full border font-mono text-[10px] shrink-0"
+        >
+          {safeIndex + 1} / {screens.length} Screens
+        </span>
+      </div>
+
+      {/* Main Interactive Device + Flow Selector */}
+      <div className="relative z-10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+        {/* Phone Device Mockup Column */}
+        <div className="sm:col-span-6 flex items-center justify-center relative py-1">
+          {/* Ghosted next-screen silhouette tilted gently behind main phone */}
+          {screens.length > 1 && (
+            <div
+              aria-hidden="true"
+              className="hidden sm:block absolute w-[150px] aspect-[9/19.2] rounded-[1.5rem] border border-black/15 bg-white/80 shadow-md overflow-hidden -rotate-6 -translate-x-9 translate-y-2 opacity-40 pointer-events-none"
+            >
+              <img
+                src={nextScreen.src}
+                alt=""
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          )}
+
+          {/* Active Interactive Phone Bezel */}
+          <div className="relative z-10 w-[178px] sm:w-[190px] rounded-[2rem] bg-[#14181D] p-[7px] shadow-xl ring-1 ring-black/20">
+            <div className="aspect-[9/19.2] w-full rounded-[1.55rem] overflow-hidden bg-white relative">
+              <img
+                key={activeScreen.src}
+                src={activeScreen.src}
+                alt={activeScreen.caption || activeScreen.title}
+                className="w-full h-full object-cover object-top transition-opacity duration-300"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Systematic Screen Flow Index Column */}
+        <div className="sm:col-span-6 space-y-2">
+          <div
+            style={{ color: theme.textMuted }}
+            className="text-[10px] font-mono uppercase tracking-wider px-1"
+          >
+            Select Workflow Screen
+          </div>
+
+          <div className="space-y-1.5">
+            {screens.map((screen, idx) => {
+              const isSelected = idx === safeIndex;
+              return (
+                <button
+                  key={screen.src}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  style={{
+                    backgroundColor: isSelected ? theme.surface : theme.bgSecondary,
+                    borderColor: isSelected ? theme.accentPrimary : theme.border
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs hover:opacity-95"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      style={{
+                        backgroundColor: isSelected
+                          ? theme.accentPrimary
+                          : theme.bgPrimary,
+                        color: isSelected
+                          ? theme.isDark
+                            ? '#141E1B'
+                            : '#FFFFFF'
+                          : theme.textMuted
+                      }}
+                      className="w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center shrink-0"
+                    >
+                      0{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold leading-tight truncate">
+                        {screen.title}
+                      </div>
+                      <div
+                        style={{ color: theme.textMuted }}
+                        className="text-[10px] truncate"
+                      >
+                        {screen.tag}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    className="w-3.5 h-3.5 shrink-0 transition-transform"
+                    style={{
+                      color: isSelected ? theme.accentPrimary : theme.textMuted,
+                      transform: isSelected ? 'translateX(2px)' : 'none'
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Active Screen Context Footer */}
+      <div
+        style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+        className="relative z-10 px-4 py-2.5 border-t flex items-center justify-between gap-2"
+      >
+        <span style={{ color: theme.textMuted }} className="text-[11px] font-medium truncate">
+          <strong style={{ color: theme.textPrimary }}>{activeScreen.title}:</strong>{' '}
+          {activeScreen.caption}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
 // OVERVIEW SCREENSHOT CAROUSEL (REAL SCREENSHOTS + MANUAL PLACEHOLDER)
 // ============================================================================
 
 export const ProjectScreenshotCarousel = ({ project, theme }) => {
-  const slides = project.screenshots || [];
   const [index, setIndex] = useState(0);
+
+  if (Array.isArray(project.mobileScreens) && project.mobileScreens.length > 0) {
+    return <ProjectMobileShowcase project={project} theme={theme} />;
+  }
+
+  const slides = project.screenshots || [];
 
   if (slides.length === 0) {
     return (
@@ -577,11 +877,17 @@ export const ProjectScreenshotCarousel = ({ project, theme }) => {
       style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
       className="w-full rounded-2xl border overflow-hidden relative group"
     >
-      <div className="aspect-video w-full relative overflow-hidden bg-black/5">
+      <div
+        className={`aspect-video w-full relative overflow-hidden ${
+          current.contain ? 'bg-white' : 'bg-black/5'
+        }`}
+      >
         <img
           src={current.src}
           alt={current.caption || project.title}
-          className="w-full h-full object-cover object-top transition-opacity duration-300"
+          className={`w-full h-full transition-opacity duration-300 ${
+            current.contain ? 'object-contain p-2 sm:p-3' : 'object-cover object-top'
+          }`}
           loading="lazy"
         />
 
@@ -645,6 +951,309 @@ export const ProjectScreenshotCarousel = ({ project, theme }) => {
           </div>
         )}
       </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// SYSTEMATIC MODEL COMPARISON TABLE (ML EXPERIMENTS)
+// ============================================================================
+
+export const ProjectComparisonTable = ({ comparison, theme }) => {
+  if (!comparison || !Array.isArray(comparison.rows) || comparison.rows.length === 0) {
+    return null;
+  }
+
+  const maxValF1 = Math.max(...comparison.rows.map((r) => r.valMacroF1));
+  const maxValBal = Math.max(...comparison.rows.map((r) => r.valBalancedAcc));
+  const maxTestF1 = Math.max(...comparison.rows.map((r) => r.testMacroF1));
+
+  const fmt = (num) => Number(num).toFixed(4);
+
+  return (
+    <div
+      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+      className="rounded-2xl border overflow-hidden shadow-2xs"
+    >
+      {/* Header Bar */}
+      <div
+        style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+        className="px-4 py-3 border-b flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-2.5">
+          <div
+            style={{
+              backgroundColor: theme.accentSecondarySoft,
+              color: theme.accentSecondary
+            }}
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+          >
+            <BarChart3 className="w-4 h-4" />
+          </div>
+          <div>
+            <h4 className="text-xs sm:text-sm font-bold leading-tight">
+              {comparison.title || 'Classifier & Ensemble Comparison'}
+            </h4>
+            {comparison.subtitle && (
+              <p style={{ color: theme.textMuted }} className="text-[11px]">
+                {comparison.subtitle}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+          <span
+            style={{
+              backgroundColor: theme.accentPrimarySoft,
+              color: theme.accentPrimary
+            }}
+            className="px-2.5 py-1 rounded-full font-bold inline-flex items-center gap-1"
+          >
+            <Award className="w-3 h-3" />
+            Best Test F1: {fmt(maxTestF1)} (Ensemble)
+          </span>
+          <span
+            style={{
+              backgroundColor: theme.bgPrimary,
+              borderColor: theme.border,
+              color: theme.textMuted
+            }}
+            className="px-2.5 py-1 rounded-full border font-semibold"
+          >
+            Best Val F1: {fmt(maxValF1)}
+          </span>
+        </div>
+      </div>
+
+      {/* Systematic Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr
+              style={{
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                color: theme.textMuted
+              }}
+              className="border-b text-[10px] font-mono uppercase tracking-wider"
+            >
+              <th className="py-2.5 pl-4 pr-2 font-semibold w-10">#</th>
+              <th className="py-2.5 px-3 font-semibold">candidate</th>
+              <th className="py-2.5 px-3 font-semibold text-right">val_macro_f1</th>
+              <th className="py-2.5 px-3 font-semibold text-right">val_balanced_acc</th>
+              <th className="py-2.5 pl-3 pr-4 font-semibold text-right">test_macro_f1</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y" style={{ borderColor: theme.border }}>
+            {comparison.rows.map((row, idx) => {
+              const isBestTest = row.testMacroF1 === maxTestF1;
+              const isBestValF1 = row.valMacroF1 === maxValF1;
+              const isBestValBal = row.valBalancedAcc === maxValBal;
+              const isTopRow = isBestTest || isBestValF1;
+
+              return (
+                <tr
+                  key={row.candidate}
+                  style={{
+                    borderColor: theme.border,
+                    backgroundColor: isBestTest
+                      ? theme.accentPrimarySoft
+                      : isBestValF1
+                      ? theme.accentSecondarySoft
+                      : 'transparent'
+                  }}
+                  className="transition-colors"
+                >
+                  <td
+                    style={{ color: theme.textMuted }}
+                    className="py-2.5 pl-4 pr-2 font-mono text-[11px] tabular-nums"
+                  >
+                    {idx}
+                  </td>
+                  <td className="py-2.5 px-3 font-medium whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={isTopRow ? 'font-bold' : 'font-medium'}
+                        style={{ color: theme.textPrimary }}
+                      >
+                        {row.candidate}
+                      </span>
+                      {isBestTest && (
+                        <span
+                          style={{
+                            backgroundColor: theme.surface,
+                            borderColor: theme.border,
+                            color: theme.accentPrimary
+                          }}
+                          className="px-1.5 py-0.5 rounded-md border text-[9px] font-mono font-bold uppercase"
+                        >
+                          Best Test
+                        </span>
+                      )}
+                      {isBestValF1 && (
+                        <span
+                          style={{
+                            backgroundColor: theme.surface,
+                            borderColor: theme.border,
+                            color: theme.accentSecondary
+                          }}
+                          className="px-1.5 py-0.5 rounded-md border text-[9px] font-mono font-bold uppercase"
+                        >
+                          Best Val
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td
+                    className={`py-2.5 px-3 text-right font-mono tabular-nums ${
+                      isBestValF1 ? 'font-bold' : ''
+                    }`}
+                    style={{
+                      color: isBestValF1 ? theme.accentSecondary : theme.textPrimary
+                    }}
+                  >
+                    {fmt(row.valMacroF1)}
+                  </td>
+                  <td
+                    className={`py-2.5 px-3 text-right font-mono tabular-nums ${
+                      isBestValBal ? 'font-bold' : ''
+                    }`}
+                    style={{
+                      color: isBestValBal ? theme.accentPrimary : theme.textMuted
+                    }}
+                  >
+                    {fmt(row.valBalancedAcc)}
+                  </td>
+                  <td
+                    className={`py-2.5 pl-3 pr-4 text-right font-mono tabular-nums ${
+                      isBestTest ? 'font-bold' : ''
+                    }`}
+                    style={{
+                      color: isBestTest ? theme.accentPrimary : theme.textPrimary
+                    }}
+                  >
+                    {fmt(row.testMacroF1)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// KAGGLE NOTEBOOKS VIEWER (FOR ML / RESEARCH PROJECTS WITHOUT GITHUB REPO)
+// ============================================================================
+
+export const ProjectKaggleViewer = ({ project, theme }) => {
+  const notebooks = project.kaggleNotebooks || [];
+
+  return (
+    <div
+      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+      className="rounded-2xl border overflow-hidden shadow-2xs p-4 sm:p-5 space-y-4"
+    >
+      {/* Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div
+            style={{
+              backgroundColor: theme.accentSecondarySoft,
+              color: theme.accentSecondary
+            }}
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+          >
+            <BookOpen className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-xs sm:text-sm font-bold leading-snug">
+              Kaggle Notebooks &amp; Reproducible Pipelines
+            </div>
+            <div style={{ color: theme.textMuted }} className="text-[11px] font-mono">
+              {notebooks.length} notebooks published on kaggle.com/code/reetiksil
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Notebook Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {notebooks.map((nb) => (
+          <div
+            key={nb.href}
+            style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+            className="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  style={{
+                    backgroundColor: theme.accentSecondarySoft,
+                    color: theme.accentSecondary
+                  }}
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider"
+                >
+                  {nb.stage}
+                </span>
+                {nb.metric && (
+                  <span
+                    style={{
+                      backgroundColor: theme.bgPrimary,
+                      borderColor: theme.border,
+                      color: theme.accentPrimary
+                    }}
+                    className="px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold"
+                  >
+                    {nb.metric}
+                  </span>
+                )}
+              </div>
+
+              <h5 className="text-sm sm:text-base font-bold leading-snug">
+                {nb.title}
+              </h5>
+
+              <p style={{ color: theme.textMuted }} className="text-xs leading-relaxed">
+                {nb.description}
+              </p>
+            </div>
+
+            <div
+              style={{ borderColor: theme.border }}
+              className="pt-3 border-t flex items-center justify-between gap-2"
+            >
+              <span
+                style={{ color: theme.textMuted }}
+                className="text-[10px] font-mono truncate"
+              >
+                {nb.slug}
+              </span>
+              <a
+                href={nb.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  backgroundColor: theme.accentPrimary,
+                  color: theme.isDark ? '#141E1B' : '#FFFFFF'
+                }}
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 hover:opacity-90 transition shadow-2xs"
+              >
+                <span>Open Notebook</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Also surface the benchmark table inside the Kaggle Notebooks tab for convenience */}
+      {project.comparisonTable && (
+        <ProjectComparisonTable comparison={project.comparisonTable} theme={theme} />
+      )}
     </div>
   );
 };
