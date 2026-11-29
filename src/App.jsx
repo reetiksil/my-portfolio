@@ -4,7 +4,10 @@ import avatarLogo from './assets/avatar-logo.jpg';
 import {
   ProjectLivePreview,
   ProjectRepoViewer,
-  ProjectScreenshotCarousel
+  ProjectScreenshotCarousel,
+  ProjectComparisonTable,
+  ProjectKaggleViewer,
+  LatestReleaseDownloadButton
 } from './ProjectDemos';
 import {
   BrainCircuit,
@@ -29,7 +32,8 @@ import {
   Wind,
   Clock,
   Layers,
-  Globe
+  Globe,
+  BookOpen
 } from 'lucide-react';
 
 // ============================================================================
@@ -66,6 +70,53 @@ function playSereneChime(enabled = true, variant = 'spark') {
       osc.start(now + idx * 0.08);
       osc.stop(now + idx * 0.08 + 0.48);
     });
+  } catch (e) {
+    // Ignore audio context restriction errors silently
+  }
+}
+
+// Soft, organic wind-rustle / gentle breeze sound effect (Web Audio filtered noise)
+function playWindGustSound(enabled = true) {
+  if (!enabled || typeof window === 'undefined') return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const duration = 1.65;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Soft pink-ish filtered noise for natural leaf rustle
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.04 * white) / 1.04;
+      data[i] = lastOut * 2.4;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(1.3, now);
+    filter.frequency.setValueAtTime(320, now);
+    filter.frequency.exponentialRampToValueAtTime(760, now + 0.45);
+    filter.frequency.exponentialRampToValueAtTime(260, now + duration);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.052, now + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    noise.start(now);
+    noise.stop(now + duration + 0.05);
   } catch (e) {
     // Ignore audio context restriction errors silently
   }
@@ -269,37 +320,61 @@ const MOOD_THEMES = {
     accentTertiary: '#5E92B8',
     accentTertiarySoft: '#E3EEF7',
     leafColors: ['#5F8D75', '#78A88E', '#8FB996', '#4E7D63', '#A3C9A8'],
-    windRibbonColor: 'rgba(78, 125, 99, 0.11)'
+    windRibbonColor: 'rgba(78, 125, 99, 0.11)',
+    treePalette: {
+      trunk: '#8F847C',
+      barkDetail: '#70665F',
+      foliageBack: '#BED7C8',
+      foliageMid: '#8BB89D',
+      foliageFront: '#5D8E72',
+      leafVein: 'rgba(255, 255, 255, 0.34)',
+      flower: '#FCECE4',
+      flowerCenter: '#E6B472',
+      flowerOpacity: 0.78,
+      backdropOpacity: 0.22
+    }
   },
   sunlit: {
     id: 'sunlit',
     label: 'Sunlit Botanical',
     timeRangeLabel: '11:00 - 15:29',
-    periodName: 'Radiant Daylight Meadow',
-    tagline: 'Cheerful meadow green, dandelion seeds & butterflies',
-    ecosystemBadge: ' Meadow Butterflies & Pollen',
+    periodName: 'Warm Midday Sunshine',
+    tagline: 'Sun-warmed linen, bright meadow foliage & butterflies',
+    ecosystemBadge: 'Midday Sun, Butterflies & Marigolds',
     creatureType: 'butterfly',
     creatureName: 'Swallowtail Butterfly',
     creatureEmoji: '',
-    creaturePrompt: 'Click butterfly for harp chime âœ¨',
+    creaturePrompt: 'Click butterfly for harp chime',
     isDark: false,
     skyMode: 'day',
-    swatch: '#3E7B67',
-    bgPrimary: '#FAF8F4',
-    bgSecondary: '#F2F5EE',
+    swatch: '#D99426',
+    bgPrimary: '#FDFBF2',
+    bgSecondary: '#F5EED8',
     surface: '#FFFFFF',
     surfaceElevated: '#FFFFFF',
-    border: '#E5E3DA',
-    textPrimary: '#26332E',
-    textMuted: '#67736C',
-    accentPrimary: '#3E7B67',
-    accentPrimarySoft: '#D9EBE4',
-    accentSecondary: '#E59A54',
-    accentSecondarySoft: '#FDF0E1',
-    accentTertiary: '#588BAE',
-    accentTertiarySoft: '#E2EFF7',
-    leafColors: ['#4F8E78', '#6AA58B', '#88BE99', '#5A9367', '#9CCCA4'],
-    windRibbonColor: 'rgba(62, 123, 103, 0.11)'
+    border: '#E8DFC2',
+    textPrimary: '#2D2B22',
+    textMuted: '#6D6856',
+    accentPrimary: '#2D7A53',
+    accentPrimarySoft: '#DCF0E2',
+    accentSecondary: '#D98C21',
+    accentSecondarySoft: '#FDF0CE',
+    accentTertiary: '#4F8EB8',
+    accentTertiarySoft: '#E2EFF8',
+    leafColors: ['#4FA372', '#7BC47E', '#C9B346', '#3C8763', '#96CE86'],
+    windRibbonColor: 'rgba(217, 140, 33, 0.13)',
+    treePalette: {
+      trunk: '#8E7D6A',
+      barkDetail: '#6F5F4E',
+      foliageBack: '#CBE5BA',
+      foliageMid: '#8AC47E',
+      foliageFront: '#468C5F',
+      leafVein: 'rgba(255, 255, 255, 0.4)',
+      flower: '#FDE68A',
+      flowerCenter: '#D97706',
+      flowerOpacity: 0.9,
+      backdropOpacity: 0.25
+    }
   },
   golden: {
     id: 'golden',
@@ -310,8 +385,8 @@ const MOOD_THEMES = {
     ecosystemBadge: ' Amber Sun & Dragonflies',
     creatureType: 'dragonfly',
     creatureName: 'Amber Dragonfly',
-    creatureEmoji: 'èœ»',
-    creaturePrompt: 'Click dragonfly for bamboo chime ',
+    creatureEmoji: '',
+    creaturePrompt: 'Click dragonfly for bamboo chime',
     isDark: false,
     skyMode: 'golden',
     swatch: '#D97757',
@@ -329,7 +404,19 @@ const MOOD_THEMES = {
     accentTertiary: '#D99B4E',
     accentTertiarySoft: '#FBF0DF',
     leafColors: ['#5B8C75', '#D97757', '#E09F5A', '#68997A', '#C86D51'],
-    windRibbonColor: 'rgba(217, 119, 87, 0.11)'
+    windRibbonColor: 'rgba(217, 119, 87, 0.11)',
+    treePalette: {
+      trunk: '#8A766B',
+      barkDetail: '#6E5B51',
+      foliageBack: '#DFC5A7',
+      foliageMid: '#C09F75',
+      foliageFront: '#73916E',
+      leafVein: 'rgba(255, 255, 255, 0.3)',
+      flower: '#F5B89B',
+      flowerCenter: '#E59A4E',
+      flowerOpacity: 0.88,
+      backdropOpacity: 0.2
+    }
   },
   twilight: {
     id: 'twilight',
@@ -341,7 +428,7 @@ const MOOD_THEMES = {
     creatureType: 'moth',
     creatureName: 'Twilight Luna Moth',
     creatureEmoji: '',
-    creaturePrompt: 'Click luna moth for celesta bell ',
+    creaturePrompt: 'Click luna moth for celesta bell',
     isDark: false,
     skyMode: 'twilight',
     swatch: '#5B7FA6',
@@ -359,7 +446,19 @@ const MOOD_THEMES = {
     accentTertiary: '#C98474',
     accentTertiarySoft: '#F9E8E4',
     leafColors: ['#5E9685', '#74AA99', '#82B09A', '#6B9AC4', '#8FC1B2'],
-    windRibbonColor: 'rgba(91, 127, 166, 0.12)'
+    windRibbonColor: 'rgba(91, 127, 166, 0.12)',
+    treePalette: {
+      trunk: '#84818B',
+      barkDetail: '#676470',
+      foliageBack: '#BDD4CE',
+      foliageMid: '#94BAB2',
+      foliageFront: '#6A9790',
+      leafVein: 'rgba(255, 255, 255, 0.32)',
+      flower: '#D8D2F0',
+      flowerCenter: '#E8C78B',
+      flowerOpacity: 0.92,
+      backdropOpacity: 0.2
+    }
   },
   starlit: {
     id: 'starlit',
@@ -389,7 +488,19 @@ const MOOD_THEMES = {
     accentTertiary: '#7CA8C9',
     accentTertiarySoft: '#263B4A',
     leafColors: ['#7FA990', '#5E8C73', '#49735C', '#96C0A6', '#67947A'],
-    windRibbonColor: 'rgba(127, 169, 144, 0.14)'
+    windRibbonColor: 'rgba(127, 169, 144, 0.14)',
+    treePalette: {
+      trunk: '#4A5550',
+      barkDetail: '#343D39',
+      foliageBack: '#354F44',
+      foliageMid: '#4C705F',
+      foliageFront: '#6B967F',
+      leafVein: 'rgba(236, 243, 239, 0.22)',
+      flower: '#E9DFB8',
+      flowerCenter: '#E2B86B',
+      flowerOpacity: 0.58,
+      backdropOpacity: 0.16
+    }
   },
   sakura: {
     id: 'sakura',
@@ -401,7 +512,7 @@ const MOOD_THEMES = {
     creatureType: 'mejiro',
     creatureName: 'Sakura Mejiro Bird',
     creatureEmoji: '',
-    creaturePrompt: 'Click Mejiro bird for spring song ',
+    creaturePrompt: 'Click Mejiro bird for spring song',
     isDark: false,
     skyMode: 'spring',
     swatch: '#D47488',
@@ -420,7 +531,19 @@ const MOOD_THEMES = {
     accentTertiarySoft: '#FBF0E6',
     leafColors: ['#5D9178', '#79AD92', '#90BF9E', '#6EA17D', '#84B596'],
     sakuraColors: ['#F4A2B8', '#FFB7C5', '#E8889E', '#FFD1DC', '#F7CAD0'],
-    windRibbonColor: 'rgba(200, 122, 136, 0.13)'
+    windRibbonColor: 'rgba(200, 122, 136, 0.13)',
+    treePalette: {
+      trunk: '#8D7D7B',
+      barkDetail: '#70615F',
+      foliageBack: '#BBD6C4',
+      foliageMid: '#88B69B',
+      foliageFront: '#5D9178',
+      leafVein: 'rgba(255, 255, 255, 0.34)',
+      flower: '#F9B4C4',
+      flowerCenter: '#F6D38A',
+      flowerOpacity: 1,
+      backdropOpacity: 0.24
+    }
   }
 };
 
@@ -461,15 +584,63 @@ const SMOOTH_SPRING = { type: 'spring', stiffness: 260, damping: 26 };
 const GENTLE_SPRING = { type: 'spring', stiffness: 180, damping: 24 };
 
 // ============================================================================
+// TREE CANOPY COORDINATE HELPER (BOUNDING-BOX RELATIVE SPAWNING)
+// ============================================================================
+
+const CANOPY_ZONES = [
+  { xMin: 0.2, xMax: 0.56, yMin: 0.17, yMax: 0.31 }, // crown
+  { xMin: 0.36, xMax: 0.72, yMin: 0.33, yMax: 0.49 }, // mid-right
+  { xMin: 0.34, xMax: 0.68, yMin: 0.52, yMax: 0.66 } // low-right
+];
+
+function getTreeCanopyOrigin(treeRef, width, height) {
+  const el = treeRef?.current;
+  if (el) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const zone = CANOPY_ZONES[Math.floor(Math.random() * CANOPY_ZONES.length)];
+      return {
+        x: rect.left + rect.width * (zone.xMin + Math.random() * (zone.xMax - zone.xMin)),
+        y: rect.top + rect.height * (zone.yMin + Math.random() * (zone.yMax - zone.yMin))
+      };
+    }
+  }
+  return {
+    x: 16 + Math.random() * 44,
+    y: height * (0.16 + Math.random() * 0.36)
+  };
+}
+
+// ============================================================================
 // SUBLIME 60FPS CALM BREEZE, SAKURA BLOSSOMS & ATMOSPHERIC SKY CANVAS
 // ============================================================================
 
-const CalmBreezeCanvas = ({ theme, breezeMode }) => {
+const CalmBreezeCanvas = ({
+  theme,
+  breezeMode,
+  gustNonce,
+  pageRoamActive,
+  treeRef,
+  reducedMotion
+}) => {
   const canvasRef = useRef(null);
   const mouseRef = useRef({ x: -9999, y: -9999, vx: 0, vy: 0, lastX: -9999, lastY: -9999 });
+  const gustImpulseRef = useRef(0);
+  const pendingGustSpawnRef = useRef(0);
+  const pageRoamRef = useRef(pageRoamActive);
 
   useEffect(() => {
-    if (breezeMode === 'still') return;
+    pageRoamRef.current = pageRoamActive;
+  }, [pageRoamActive]);
+
+  useEffect(() => {
+    if (!gustNonce || breezeMode === 'still' || reducedMotion) return;
+    gustImpulseRef.current = 1.0;
+    pendingGustSpawnRef.current = Math.min(pendingGustSpawnRef.current + 8, 16);
+  }, [gustNonce, breezeMode, reducedMotion]);
+
+  useEffect(() => {
+    if (breezeMode === 'still' || reducedMotion) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -502,73 +673,68 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const isZephyr = breezeMode === 'zephyr';
-    const speedMultiplier = isZephyr ? 1.38 : 0.88;
+    const speedMultiplier = isZephyr ? 1.32 : 0.85;
     const leafPalette = theme.leafColors || ['#5F8D75', '#78A88E', '#8FB996'];
     const sakuraPalette = theme.sakuraColors || ['#FFB7C5', '#F4A2B8', '#FFD1DC'];
+    const blossomColor = theme.treePalette?.flower || '#F9B4C4';
 
-    // Determine particle counts & types based on active mood
     const isSakura = theme.id === 'sakura';
     const isNight = theme.id === 'starlit';
     const isTwilight = theme.id === 'twilight';
     const isSunlit = theme.id === 'sunlit';
     const isMorning = theme.id === 'matcha';
 
-    const totalBotanicalCount = isZephyr ? 10 : 6;
+    const totalBotanicalCount = isZephyr ? 8 : 5;
 
-    const spawnFromTree = () => {
-      if (width >= 1024) {
-        return {
-          x: 24 + Math.random() * 115,
-          y: height * (0.3 + Math.random() * 0.34)
-        };
-      }
-      return {
-        x: -20 + Math.random() * 40,
-        y: height * (0.15 + Math.random() * 0.5)
-      };
-    };
-
-    // Create botanical particles originating from the left-side tree canopy
-    const particles = Array.from({ length: totalBotanicalCount }, (_, i) => {
-      const depth = 0.55 + Math.random() * 0.65;
-      // In sakura theme, ~62% are pink cherry blossom petals, ~38% are fresh spring green tea leaves
-      const kind = isSakura && i % 8 !== 0 && i % 3 !== 0 ? 'sakura_petal' : 'leaf';
-      const color =
-        kind === 'sakura_petal'
-          ? sakuraPalette[i % sakuraPalette.length]
-          : leafPalette[i % leafPalette.length];
-      const origin = spawnFromTree();
-      const initialDrift = (i / totalBotanicalCount) * (width * 0.72);
+    const createCanopyParticle = (idx, isBurst = false, initialDrift = 0) => {
+      const depth = 0.55 + Math.random() * 0.55;
+      const isPetal = isSakura
+        ? idx % 3 !== 0
+        : idx % 3 === 0 && (theme.treePalette?.flowerOpacity ?? 0.8) > 0.6;
+      const kind = isPetal ? 'sakura_petal' : 'leaf';
+      const color = isPetal
+        ? isSakura
+          ? sakuraPalette[idx % sakuraPalette.length]
+          : blossomColor
+        : leafPalette[idx % leafPalette.length];
+      const origin = getTreeCanopyOrigin(treeRef, width, height);
 
       return {
-        id: i,
+        id: `${Date.now()}-${idx}-${Math.random()}`,
         kind,
-        x: origin.x + initialDrift,
-        y: Math.min(height - 30, origin.y + initialDrift * 0.18),
-        vx: (0.48 + Math.random() * 0.55) * depth * speedMultiplier,
-        vy:
-          (kind === 'sakura_petal'
-            ? 0.22 + Math.random() * 0.34
-            : 0.12 + Math.random() * 0.26) *
-          depth *
-          speedMultiplier,
+        isBurst,
+        x: origin.x + (isBurst ? initialDrift : Math.random() * 18),
+        y: Math.min(height - 30, origin.y + initialDrift * 0.2),
+        vx: isBurst
+          ? (1.1 + Math.random() * 0.85) * depth * speedMultiplier
+          : (0.08 + Math.random() * 0.14) * depth * speedMultiplier,
+        vy: isBurst
+          ? (kind === 'sakura_petal' ? 0.18 : 0.12) + Math.random() * 0.24
+          : (0.28 + Math.random() * 0.24) * depth * speedMultiplier,
         size:
-          (kind === 'sakura_petal' ? 8.5 + Math.random() * 6.5 : 10 + Math.random() * 8) *
+          (kind === 'sakura_petal' ? 7.5 + Math.random() * 5 : 9 + Math.random() * 6.5) *
           depth,
         color,
         angle: Math.random() * Math.PI * 2,
-        angularSpeed: (Math.random() - 0.5) * (kind === 'sakura_petal' ? 0.022 : 0.014),
+        angularSpeed: (Math.random() - 0.5) * (kind === 'sakura_petal' ? 0.02 : 0.012),
         swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.012 + Math.random() * 0.016,
+        swaySpeed: 0.014 + Math.random() * 0.014,
         tumblePhase: Math.random() * Math.PI * 2,
-        tumbleSpeed: 0.018 + Math.random() * 0.02,
+        tumbleSpeed: 0.016 + Math.random() * 0.018,
         depth,
         opacity: theme.isDark
-          ? 0.28 + depth * 0.2
+          ? 0.3 + depth * 0.2
           : kind === 'sakura_petal'
-          ? 0.48 + depth * 0.22
-          : 0.32 + depth * 0.24
+          ? 0.52 + depth * 0.22
+          : 0.36 + depth * 0.24
       };
+    };
+
+    // By default, seed gentle falling leaves right around the tree canopy
+    let particles = Array.from({ length: totalBotanicalCount }, (_, i) => {
+      const p = createCanopyParticle(i, false, 0);
+      p.y = p.y + (i / totalBotanicalCount) * 140;
+      return p;
     });
 
     // Ambient luminous motes (reduced for a cleaner, calmer backdrop)
@@ -699,7 +865,23 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
       mouseRef.current.vx *= 0.92;
       mouseRef.current.vy *= 0.92;
 
-      const gust = Math.sin(time * 0.75) * 0.32 + Math.cos(time * 0.32) * 0.18;
+      const gust =
+        Math.sin(time * 0.75) * 0.32 +
+        Math.cos(time * 0.32) * 0.18 +
+        gustImpulseRef.current * 1.45;
+      gustImpulseRef.current *= 0.985;
+      if (gustImpulseRef.current < 0.01) gustImpulseRef.current = 0;
+
+      // Spawn burst leaves/petals from the tree canopy when user triggers a breeze gust
+      if (pendingGustSpawnRef.current > 0) {
+        const count = pendingGustSpawnRef.current;
+        pendingGustSpawnRef.current = 0;
+        for (let b = 0; b < count; b++) {
+          if (particles.length < 28) {
+            particles.push(createCanopyParticle(b, true, Math.random() * 14));
+          }
+        }
+      }
 
       // 0. Render twinkling background stars in Starlit & Twilight modes
       if (stars.length > 0) {
@@ -716,40 +898,42 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
         });
       }
 
-      // 1. Render subtle translucent wind ribbons
-      ribbons.forEach((ribbon, idx) => {
-        ribbon.phase += ribbon.speed;
-        ctx.save();
-        ctx.beginPath();
+      // 1. Render subtle translucent wind ribbons only when a breeze gust/roam is active
+      if (pageRoamRef.current || gustImpulseRef.current > 0.05) {
+        ribbons.forEach((ribbon, idx) => {
+          ribbon.phase += ribbon.speed;
+          ctx.save();
+          ctx.beginPath();
 
-        const startX = ((time * 95 * (idx + 1) * 0.45) % (width + 500)) - 250;
-        const ribbonLen = Math.min(width * 0.48, 460);
+          const startX = ((time * 95 * (idx + 1) * 0.45) % (width + 500)) - 250;
+          const ribbonLen = Math.min(width * 0.48, 460);
 
-        for (let step = 0; step <= 1; step += 0.05) {
-          const px = startX + step * ribbonLen;
-          const py =
-            ribbon.yBase +
-            Math.sin(step * Math.PI * 2 + ribbon.phase) * ribbon.amplitude +
-            Math.cos(time + idx) * 12;
+          for (let step = 0; step <= 1; step += 0.05) {
+            const px = startX + step * ribbonLen;
+            const py =
+              ribbon.yBase +
+              Math.sin(step * Math.PI * 2 + ribbon.phase) * ribbon.amplitude +
+              Math.cos(time + idx) * 12;
 
-          if (step === 0) {
-            ctx.moveTo(px, py);
-          } else {
-            ctx.lineTo(px, py);
+            if (step === 0) {
+              ctx.moveTo(px, py);
+            } else {
+              ctx.lineTo(px, py);
+            }
           }
-        }
 
-        const grad = ctx.createLinearGradient(startX, 0, startX + ribbonLen, 0);
-        grad.addColorStop(0, 'rgba(127, 169, 144, 0)');
-        grad.addColorStop(0.5, theme.windRibbonColor || 'rgba(95, 141, 117, 0.11)');
-        grad.addColorStop(1, 'rgba(127, 169, 144, 0)');
+          const grad = ctx.createLinearGradient(startX, 0, startX + ribbonLen, 0);
+          grad.addColorStop(0, 'rgba(127, 169, 144, 0)');
+          grad.addColorStop(0.5, theme.windRibbonColor || 'rgba(95, 141, 117, 0.11)');
+          grad.addColorStop(1, 'rgba(127, 169, 144, 0)');
 
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = isZephyr ? 2.2 : 1.6;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        ctx.restore();
-      });
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = isZephyr ? 2.2 : 1.6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
 
       // 2. Render ambient fireflies / dewdrops / pollen motes
       motes.forEach((m) => {
@@ -781,16 +965,24 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
       });
 
       // 3. Update & render each floating leaf or sakura blossom petal
+      const treeRect = treeRef?.current?.getBoundingClientRect();
+      const treeZoneRight =
+        treeRect && treeRect.width > 0 ? treeRect.right + 75 : Math.min(width * 0.25, 220);
+      const isPageFlight = pageRoamRef.current || isZephyr || gustImpulseRef.current > 0.08;
+
+      const nextParticles = [];
       particles.forEach((p) => {
         p.swayPhase += p.swaySpeed * speedMultiplier;
         p.tumblePhase += p.tumbleSpeed * speedMultiplier;
         p.angle += p.angularSpeed;
 
-        const waveX = p.vx + Math.max(0, gust) * 0.65 * p.depth;
-        const waveY =
-          p.vy +
-          Math.sin(p.swayPhase) * (p.kind === 'sakura_petal' ? 0.55 : 0.42) * p.depth -
-          Math.max(0, gust) * 0.12;
+        const roamBoost = p.isBurst || isPageFlight ? 1 : 0;
+        const waveX = roamBoost
+          ? Math.max(0.55, p.vx * 2.2) + Math.max(0, gust) * 0.85 * p.depth
+          : p.vx + Math.sin(p.swayPhase * 0.8) * 0.18;
+        const arcLift =
+          Math.sin(p.swayPhase) * (p.kind === 'sakura_petal' ? 0.48 : 0.36) * p.depth;
+        const waveY = p.vy + arcLift - gustImpulseRef.current * 0.25 * p.depth;
 
         p.x += waveX;
         p.y += waveY;
@@ -808,16 +1000,18 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
           p.tumblePhase += 0.03;
         }
 
-        if (p.x > width + 40 || p.y > height + 40) {
-          const origin = spawnFromTree();
+        const pastTreeZone = !p.isBurst && !isPageFlight && p.x > treeZoneRight;
+        const outOfBounds =
+          p.x > width + 45 || p.y > height + 45 || p.y < -60 || pastTreeZone;
+        if (outOfBounds) {
+          if (p.isBurst) {
+            return;
+          }
+          const origin = getTreeCanopyOrigin(treeRef, width, height);
           p.x = origin.x;
           p.y = origin.y;
         } else if (p.x < -45) {
           p.x = width + 35;
-        }
-
-        if (p.y < -45) {
-          p.y = height + 30;
         }
 
         if (p.kind === 'sakura_petal') {
@@ -825,7 +1019,9 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
         } else {
           drawLeaf(p);
         }
+        nextParticles.push(p);
       });
+      particles = nextParticles;
 
       animationFrameId = requestAnimationFrame(render);
     };
@@ -837,9 +1033,9 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [theme, breezeMode]);
+  }, [theme, breezeMode, reducedMotion, treeRef]);
 
-  if (breezeMode === 'still') return null;
+  if (breezeMode === 'still' || reducedMotion) return null;
 
   return (
     <canvas
@@ -851,115 +1047,315 @@ const CalmBreezeCanvas = ({ theme, breezeMode }) => {
 };
 
 // ============================================================================
-// AMBIENT VECTOR TREE ON LEFT MARGIN (THEME-SYNCED & GENTLY SWAYING)
+// AMBIENT VECTOR TREE ON LEFT MARGIN (THEME-SYNCED, BUSHY & GUST-REACTIVE)
 // ============================================================================
 
-const AmbientLeftTree = ({ theme, breezeMode }) => {
-  const isSakura = theme.id === 'sakura';
-  const canopyPalette = isSakura
-    ? theme.sakuraColors || ['#F4A2B8', '#FFB7C5', '#E8889E']
-    : theme.leafColors || ['#5F8D75', '#78A88E', '#8FB996'];
-  const barkColor = theme.isDark ? '#2E3D37' : '#6D5D51';
-  const swayDuration = breezeMode === 'zephyr' ? 3.8 : breezeMode === 'still' ? 0 : 6.2;
+const AmbientLeftTree = ({ theme, breezeMode, isGusting, reducedMotion, treeRef }) => {
+  const tp = theme.treePalette || {
+    trunk: '#9c928c',
+    barkDetail: '#7d736d',
+    foliageBack: '#bdd4ce',
+    foliageMid: '#99bcb4',
+    foliageFront: '#7aa59b',
+    leafVein: 'rgba(255,255,255,0.34)',
+    flower: '#d8d2f0',
+    flowerCenter: '#e8c78b',
+    flowerOpacity: 0.92,
+    backdropOpacity: 0.2
+  };
+
+  const isPaused = breezeMode === 'still' || reducedMotion;
+  const isZephyr = breezeMode === 'zephyr';
+
+  const treeVars = {
+    '--tree-trunk': tp.trunk,
+    '--tree-bark-detail': tp.barkDetail,
+    '--tree-foliage-back': tp.foliageBack,
+    '--tree-foliage-mid': tp.foliageMid,
+    '--tree-foliage-front': tp.foliageFront,
+    '--tree-leaf-vein': tp.leafVein,
+    '--tree-flower': tp.flower,
+    '--tree-flower-center': tp.flowerCenter,
+    '--tree-flower-opacity': tp.flowerOpacity,
+    '--tree-backdrop-opacity': tp.backdropOpacity,
+    '--tree-sway-angle': isGusting ? '4.4deg' : isZephyr ? '2.4deg' : '1.4deg',
+    '--tree-sway-speed': isGusting ? '2.2s' : isZephyr ? '5.8s' : '9.5s',
+    '--tree-sway-state': isPaused ? 'paused' : 'running'
+  };
 
   return (
     <div
-      className="hidden lg:block fixed left-0 bottom-0 z-10 pointer-events-none select-none w-36 xl:w-48 h-[72vh]"
+      ref={treeRef}
+      style={treeVars}
+      className={`hidden lg:block fixed left-0 bottom-0 z-10 pointer-events-none select-none w-[220px] xl:w-[290px] max-h-[82vh] transition-opacity duration-700 ${
+        isPaused ? 'opacity-75' : 'opacity-90'
+      }`}
       aria-hidden="true"
     >
       <svg
-        viewBox="0 0 210 520"
+        className={`ambient-tree ${isGusting ? 'is-gusting' : ''} ${isPaused ? 'is-paused' : ''}`}
+        viewBox="0 0 380 650"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full object-contain object-left-bottom opacity-80"
-        preserveAspectRatio="xMinYMax meet"
+        aria-hidden="true"
       >
-        {/* Main Organic Trunk & Roots */}
-        <path
-          d="M -6 520 C 8 450, 18 370, 16 285 C 14 215, 8 155, 22 95 C 25 135, 32 205, 36 285 C 40 368, 48 450, 62 520 Z"
-          fill={barkColor}
-          className="transition-colors duration-700"
-        />
+        <defs>
+          <linearGradient id="trunkFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--tree-trunk, #9c928c)" stopOpacity="1" />
+            <stop offset="88%" stopColor="var(--tree-trunk, #9c928c)" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="var(--tree-trunk, #9c928c)" stopOpacity="0" />
+          </linearGradient>
 
-        {/* Sweeping Branches Extending Rightward into Margin */}
-        <path
-          d="M 26 265 C 58 238, 96 222, 146 205"
-          stroke={barkColor}
-          strokeWidth="9"
-          strokeLinecap="round"
-          className="transition-colors duration-700"
-        />
-        <path
-          d="M 22 195 C 62 162, 108 142, 168 134"
-          stroke={barkColor}
-          strokeWidth="7.5"
-          strokeLinecap="round"
-          className="transition-colors duration-700"
-        />
-        <path
-          d="M 20 130 C 48 98, 86 76, 130 68"
-          stroke={barkColor}
-          strokeWidth="6"
-          strokeLinecap="round"
-          className="transition-colors duration-700"
-        />
-        <path
-          d="M 74 234 C 98 242, 122 252, 140 264"
-          stroke={barkColor}
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          className="transition-colors duration-700"
-        />
+          <g id="leaf-single">
+            <path d="M 0,0 C 9,-10 23,-9 34,0 C 23,9 9,10 0,0 Z" fill="currentColor" />
+            <path
+              d="M 2,0 Q 16,-0.8 29,0"
+              stroke="var(--tree-leaf-vein, rgba(255,255,255,0.34))"
+              strokeWidth="1"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </g>
 
-        {/* Gently Swaying Canopy Clusters */}
-        <motion.g
-          style={{ transformOrigin: '24px 200px' }}
-          animate={
-            breezeMode === 'still'
-              ? { rotate: 0 }
-              : { rotate: [-1.1, 1.6, -0.8, 1.2, -1.1] }
+          <g id="leaf-sprig-3">
+            <use href="#leaf-single" transform="translate(10,0)" />
+            <use href="#leaf-single" transform="translate(4,-1) rotate(-38) scale(0.82)" />
+            <use href="#leaf-single" transform="translate(4,1) rotate(38) scale(0.82)" />
+          </g>
+
+          <g id="leaf-sprig-5">
+            <use href="#leaf-single" transform="translate(20,0) scale(1.05)" />
+            <use href="#leaf-single" transform="translate(12,-2) rotate(-34) scale(0.9)" />
+            <use href="#leaf-single" transform="translate(12,2) rotate(34) scale(0.9)" />
+            <use href="#leaf-single" transform="translate(2,-2) rotate(-58) scale(0.74)" />
+            <use href="#leaf-single" transform="translate(2,2) rotate(58) scale(0.74)" />
+          </g>
+
+          <g id="flower-blossom">
+            <g fill="var(--tree-flower, #d8d2f0)">
+              <path d="M 0,-2 C -4,-6 -4.5,-11.5 0,-14 C 4.5,-11.5 4,-6 0,-2 Z" transform="rotate(0)" />
+              <path d="M 0,-2 C -4,-6 -4.5,-11.5 0,-14 C 4.5,-11.5 4,-6 0,-2 Z" transform="rotate(72)" />
+              <path d="M 0,-2 C -4,-6 -4.5,-11.5 0,-14 C 4.5,-11.5 4,-6 0,-2 Z" transform="rotate(144)" />
+              <path d="M 0,-2 C -4,-6 -4.5,-11.5 0,-14 C 4.5,-11.5 4,-6 0,-2 Z" transform="rotate(216)" />
+              <path d="M 0,-2 C -4,-6 -4.5,-11.5 0,-14 C 4.5,-11.5 4,-6 0,-2 Z" transform="rotate(288)" />
+            </g>
+            <circle cx="0" cy="0" r="3.2" fill="var(--tree-flower-center, #e8c78b)" />
+          </g>
+
+          <g id="flower-bud">
+            <path d="M 0,0 C -3,-4 -3,-9 0,-12 C 3,-9 3,-4 0,0 Z" fill="var(--tree-flower, #d8d2f0)" />
+            <path d="M -2.5,0 C -1,-2 1,-2 2.5,0 C 1,2 -1,2 -2.5,0 Z" fill="var(--tree-foliage-front, #7ea89e)" />
+          </g>
+
+          <path id="petal-single" d="M 0,0 C -3,-4 -3,-9 0,-11 C 3,-9 3,-4 0,0 Z" fill="var(--tree-flower, #d8d2f0)" />
+        </defs>
+
+        <style>{`
+          .ambient-tree { width: 100%; height: auto; overflow: visible; pointer-events: none; user-select: none; }
+          .ambient-tree path, .ambient-tree circle, .ambient-tree ellipse, .ambient-tree use, .ambient-tree g {
+            transition: fill 0.6s ease, stroke 0.6s ease, color 0.6s ease, opacity 0.6s ease;
           }
-          transition={
-            breezeMode === 'still'
-              ? {}
-              : { duration: swayDuration, repeat: Infinity, ease: 'easeInOut' }
+          .foliage-back  { color: var(--tree-foliage-back, #bdd4ce); opacity: 0.78; }
+          .foliage-mid   { color: var(--tree-foliage-mid, #99bcb4);  opacity: 0.9; }
+          .foliage-front { color: var(--tree-foliage-front, #7aa59b); opacity: 0.98; }
+          .flower-layer  { opacity: var(--tree-flower-opacity, 0.92); }
+          .canopy-crown     { transform-origin: 48px 215px; animation: treeSway var(--tree-sway-speed, 9.5s) ease-in-out infinite; animation-play-state: var(--tree-sway-state, running); }
+          .canopy-mid-right { transform-origin: 52px 322px; animation: treeSway var(--tree-sway-speed, 7.8s) ease-in-out -2.2s infinite; animation-play-state: var(--tree-sway-state, running); }
+          .canopy-low-right { transform-origin: 54px 432px; animation: treeSway var(--tree-sway-speed, 8.6s) ease-in-out -4.5s infinite; animation-play-state: var(--tree-sway-state, running); }
+          .canopy-left      { transform-origin: 32px 285px; animation: treeSway var(--tree-sway-speed, 10.2s) ease-in-out -1.5s infinite; animation-play-state: var(--tree-sway-state, running); }
+          .drift-leaf-1  { animation: ambientDrift 12s ease-in-out infinite; animation-play-state: var(--tree-sway-state, running); }
+          .drift-petal-1 { animation: ambientDrift 15s ease-in-out -6s infinite; animation-play-state: var(--tree-sway-state, running); }
+          .ambient-tree.is-gusting .canopy-crown,
+          .ambient-tree.is-gusting .canopy-mid-right,
+          .ambient-tree.is-gusting .canopy-low-right,
+          .ambient-tree.is-gusting .canopy-left {
+            animation-name: treeGust;
           }
-        >
-          {/* Upper Canopy */}
-          <circle cx="48" cy="88" r="46" fill={canopyPalette[0]} opacity="0.88" />
-          <circle cx="102" cy="74" r="38" fill={canopyPalette[1]} opacity="0.85" />
-          <circle cx="144" cy="88" r="28" fill={canopyPalette[2]} opacity="0.82" />
+          .ambient-tree.is-paused .canopy-crown,
+          .ambient-tree.is-paused .canopy-mid-right,
+          .ambient-tree.is-paused .canopy-low-right,
+          .ambient-tree.is-paused .canopy-left,
+          .ambient-tree.is-paused .drift-leaf-1,
+          .ambient-tree.is-paused .drift-petal-1 {
+            animation: none;
+          }
+          @keyframes treeSway {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(var(--tree-sway-angle, 1.4deg)); }
+          }
+          @keyframes treeGust {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(calc(var(--tree-sway-angle, 4.4deg))); }
+            55% { transform: rotate(calc(var(--tree-sway-angle, 4.4deg) * 0.45)); }
+            80% { transform: rotate(calc(var(--tree-sway-angle, 4.4deg) * 0.78)); }
+            100% { transform: rotate(0deg); }
+          }
+          @keyframes ambientDrift {
+            0%   { transform: translate(0px, 0px) rotate(0deg); opacity: 0; }
+            15%  { opacity: 0.8; }
+            55%  { transform: translate(42px, 65px) rotate(42deg); opacity: 0.65; }
+            85%  { opacity: 0.25; }
+            100% { transform: translate(22px, 135px) rotate(-18deg); opacity: 0; }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .canopy-crown, .canopy-mid-right, .canopy-low-right, .canopy-left, .drift-leaf-1, .drift-petal-1 { animation: none !important; }
+          }
+        `}</style>
 
-          {/* Mid Canopy */}
-          <circle cx="62" cy="146" r="44" fill={canopyPalette[2]} opacity="0.86" />
-          <circle cx="118" cy="136" r="36" fill={canopyPalette[0]} opacity="0.88" />
-          <circle cx="166" cy="142" r="28" fill={canopyPalette[1]} opacity="0.84" />
+        {/* Bushier Soft Atmospheric Canopy Backdrop */}
+        <g fill="var(--tree-foliage-back, #c2d8d3)" opacity="var(--tree-backdrop-opacity, 0.22)">
+          <g className="canopy-crown"><ellipse cx="108" cy="142" rx="82" ry="54" transform="rotate(-14 108 142)" /></g>
+          <g className="canopy-mid-right"><ellipse cx="196" cy="252" rx="76" ry="48" transform="rotate(-8 196 252)" /></g>
+          <g className="canopy-low-right"><ellipse cx="176" cy="378" rx="60" ry="38" transform="rotate(-6 176 378)" /></g>
+          <g className="canopy-left"><ellipse cx="22" cy="245" rx="44" ry="36" transform="rotate(14 22 245)" /></g>
+        </g>
 
-          {/* Lower Branch Canopy */}
-          <circle cx="88" cy="212" r="38" fill={canopyPalette[1]} opacity="0.84" />
-          <circle cx="138" cy="204" r="32" fill={canopyPalette[0]} opacity="0.82" />
-          <circle cx="142" cy="258" r="22" fill={canopyPalette[2]} opacity="0.78" />
+        {/* Back Foliage Layer (Bushier) */}
+        <g className="foliage-back">
+          <g className="canopy-left">
+            <use href="#leaf-sprig-5" transform="translate(8,232) rotate(-155) scale(1.18)" />
+            <use href="#leaf-sprig-5" transform="translate(30,224) rotate(-115) scale(1.05)" />
+            <use href="#leaf-sprig-3" transform="translate(22,260) rotate(-125) scale(1.08)" />
+          </g>
+          <g className="canopy-crown">
+            <use href="#leaf-sprig-5" transform="translate(65,162) rotate(-65) scale(1.26)" />
+            <use href="#leaf-sprig-5" transform="translate(108,138) rotate(-32) scale(1.22)" />
+            <use href="#leaf-sprig-5" transform="translate(86,108) rotate(-52) scale(1.12)" />
+            <use href="#leaf-sprig-5" transform="translate(132,120) rotate(-16) scale(1.08)" />
+            <use href="#leaf-sprig-3" transform="translate(142,156) rotate(8) scale(1.12)" />
+            <use href="#leaf-sprig-3" transform="translate(46,178) rotate(-105) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(168,154) rotate(22) scale(1.0)" />
+          </g>
+          <g className="canopy-mid-right">
+            <use href="#leaf-sprig-5" transform="translate(152,236) rotate(-52) scale(1.22)" />
+            <use href="#leaf-sprig-5" transform="translate(198,256) rotate(-14) scale(1.22)" />
+            <use href="#leaf-sprig-5" transform="translate(120,256) rotate(-40) scale(1.08)" />
+            <use href="#leaf-sprig-5" transform="translate(182,226) rotate(-32) scale(1.06)" />
+            <use href="#leaf-sprig-3" transform="translate(182,286) rotate(28) scale(1.08)" />
+            <use href="#leaf-sprig-3" transform="translate(232,272) rotate(12) scale(1.0)" />
+          </g>
+          <g className="canopy-low-right">
+            <use href="#leaf-sprig-5" transform="translate(144,368) rotate(-48) scale(1.15)" />
+            <use href="#leaf-sprig-5" transform="translate(182,384) rotate(-8) scale(1.12)" />
+            <use href="#leaf-sprig-5" transform="translate(114,382) rotate(-34) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(192,404) rotate(24) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(168,342) rotate(-62) scale(0.98)" />
+          </g>
+        </g>
 
-          {/* Subtle Leaf/Blossom Highlights */}
-          <ellipse
-            cx="154"
-            cy="126"
-            rx="8"
-            ry="4"
-            transform="rotate(-24 154 126)"
-            fill={canopyPalette[0]}
-            opacity="0.92"
-          />
-          <ellipse
-            cx="162"
-            cy="204"
-            rx="7"
-            ry="3.5"
-            transform="rotate(18 162 204)"
-            fill={canopyPalette[1]}
-            opacity="0.92"
-          />
-        </motion.g>
+        {/* Trunk & Branch Structure */}
+        <g id="tree-structure">
+          <path d="M 8 650 C 24 565, 32 480, 30 395 C 28 330, 22 270, 42 206 C 45 198, 54 201, 52 212 C 45 270, 50 330, 56 395 C 60 478, 66 562, 84 650 Z" fill="url(#trunkFade)" />
+          <g className="canopy-left">
+            <path d="M 32 292 C 16 272, 2 252, -10 228 C -12 224, -7 221, -4 225 C 10 246, 22 264, 36 278 Z" fill="var(--tree-trunk, #9c928c)" />
+          </g>
+          <g className="canopy-crown">
+            <path d="M 44 230 C 70 192, 102 162, 146 136 C 150 134, 153 138, 148 142 C 108 168, 76 202, 52 240 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 80 184 C 82 158, 86 134, 94 112 C 95 109, 99 111, 98 115 C 91 138, 88 162, 87 186 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 110 164 C 134 160, 158 162, 178 168 C 181 169, 180 173, 176 172 C 156 168, 134 168, 106 172 Z" fill="var(--tree-trunk, #9c928c)" />
+          </g>
+          <g className="canopy-mid-right">
+            <path d="M 48 318 C 100 290, 158 268, 228 256 C 233 255, 234 260, 229 262 C 162 278, 106 304, 54 338 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 126 286 C 142 258, 156 234, 172 210 C 174 207, 178 209, 176 213 C 162 238, 150 264, 136 288 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 164 274 C 186 282, 206 292, 224 304 C 227 306, 224 310, 220 308 C 202 296, 182 288, 158 282 Z" fill="var(--tree-trunk, #9c928c)" />
+          </g>
+          <g className="canopy-low-right">
+            <path d="M 52 424 C 98 408, 144 394, 196 368 C 200 366, 203 370, 198 374 C 148 404, 102 422, 56 446 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 122 400 C 132 380, 142 362, 152 344 C 154 341, 158 343, 156 347 C 147 366, 139 384, 131 402 Z" fill="var(--tree-trunk, #9c928c)" />
+            <path d="M 142 396 C 170 396, 194 400, 218 408 C 221 409, 220 413, 216 412 C 192 406, 168 404, 138 404 Z" fill="var(--tree-trunk, #9c928c)" />
+          </g>
+          <path d="M 38 595 C 40 530, 42 465, 40 405 M 49 545 C 50 505, 51 470, 49 440 M 35 340 C 34 315, 36 285, 42 255" stroke="var(--tree-bark-detail, #7d736d)" strokeWidth="1.5" strokeLinecap="round" opacity="0.32" />
+        </g>
+
+        {/* Mid Foliage Layer (Bushier) */}
+        <g className="foliage-mid">
+          <g className="canopy-left">
+            <use href="#leaf-sprig-5" transform="translate(-4,232) rotate(-142) scale(1.08)" />
+            <use href="#leaf-sprig-3" transform="translate(18,214) rotate(-108) scale(0.95)" />
+            <use href="#leaf-single" transform="translate(14,246) rotate(-110)" />
+          </g>
+          <g className="canopy-crown">
+            <use href="#leaf-sprig-5" transform="translate(88,124) rotate(-82) scale(1.12)" />
+            <use href="#leaf-sprig-5" transform="translate(136,140) rotate(-32) scale(1.16)" />
+            <use href="#leaf-sprig-5" transform="translate(68,140) rotate(-60) scale(1.02)" />
+            <use href="#leaf-sprig-5" transform="translate(112,158) rotate(-6) scale(1.04)" />
+            <use href="#leaf-sprig-3" transform="translate(166,166) rotate(12) scale(1.05)" />
+            <use href="#leaf-sprig-3" transform="translate(56,186) rotate(-52) scale(1.0)" />
+          </g>
+          <g className="canopy-mid-right">
+            <use href="#leaf-sprig-5" transform="translate(164,220) rotate(-55) scale(1.12)" />
+            <use href="#leaf-sprig-5" transform="translate(216,258) rotate(-12) scale(1.16)" />
+            <use href="#leaf-sprig-5" transform="translate(136,274) rotate(-26) scale(1.04)" />
+            <use href="#leaf-sprig-5" transform="translate(188,244) rotate(-18) scale(1.05)" />
+            <use href="#leaf-sprig-3" transform="translate(212,298) rotate(32) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(114,292) rotate(-32) scale(0.96)" />
+          </g>
+          <g className="canopy-low-right">
+            <use href="#leaf-sprig-5" transform="translate(148,352) rotate(-58) scale(1.04)" />
+            <use href="#leaf-sprig-5" transform="translate(188,372) rotate(-22) scale(1.06)" />
+            <use href="#leaf-sprig-5" transform="translate(126,392) rotate(-18) scale(0.96)" />
+            <use href="#leaf-sprig-3" transform="translate(208,408) rotate(18) scale(0.98)" />
+          </g>
+        </g>
+
+        {/* Front Foliage Layer (Bushier) */}
+        <g className="foliage-front">
+          <g className="canopy-crown">
+            <use href="#leaf-sprig-3" transform="translate(106,114) rotate(-54) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(152,134) rotate(-18) scale(0.98)" />
+            <use href="#leaf-sprig-3" transform="translate(82,158) rotate(-36) scale(0.94)" />
+            <use href="#leaf-single" transform="translate(74,152) rotate(-38)" />
+            <use href="#leaf-single" transform="translate(128,170) rotate(24) scale(0.95)" />
+          </g>
+          <g className="canopy-mid-right">
+            <use href="#leaf-sprig-3" transform="translate(178,208) rotate(-36) scale(1.02)" />
+            <use href="#leaf-sprig-3" transform="translate(232,256) rotate(-4) scale(0.98)" />
+            <use href="#leaf-sprig-3" transform="translate(160,264) rotate(-16) scale(0.92)" />
+            <use href="#leaf-single" transform="translate(146,266) rotate(-18)" />
+            <use href="#leaf-single" transform="translate(226,304) rotate(42) scale(0.88)" />
+          </g>
+          <g className="canopy-low-right">
+            <use href="#leaf-sprig-3" transform="translate(158,344) rotate(-42) scale(0.95)" />
+            <use href="#leaf-sprig-3" transform="translate(202,368) rotate(-12) scale(0.94)" />
+            <use href="#leaf-sprig-3" transform="translate(140,394) rotate(-4) scale(0.88)" />
+            <use href="#leaf-single" transform="translate(222,412) rotate(22) scale(0.85)" />
+          </g>
+        </g>
+
+        {/* Theme-Synced Blossoms & Buds */}
+        <g className="flower-layer">
+          <g className="canopy-left">
+            <use href="#flower-blossom" transform="translate(4,218) scale(0.8)" />
+            <use href="#flower-bud" transform="translate(26,236) rotate(-35) scale(0.75)" />
+          </g>
+          <g className="canopy-crown">
+            <use href="#flower-blossom" transform="translate(96,116) scale(0.95)" />
+            <use href="#flower-blossom" transform="translate(154,146) scale(0.85)" />
+            <use href="#flower-blossom" transform="translate(66,174) scale(0.76)" />
+            <use href="#flower-blossom" transform="translate(124,138) scale(0.72)" />
+            <use href="#flower-bud" transform="translate(182,168) rotate(78) scale(0.9)" />
+            <use href="#flower-bud" transform="translate(122,108) rotate(-25) scale(0.85)" />
+          </g>
+          <g className="canopy-mid-right">
+            <use href="#flower-blossom" transform="translate(178,214) scale(0.92)" />
+            <use href="#flower-blossom" transform="translate(236,264) scale(0.84)" />
+            <use href="#flower-blossom" transform="translate(154,274) scale(0.72)" />
+            <use href="#flower-blossom" transform="translate(204,244) scale(0.7)" />
+            <use href="#flower-bud" transform="translate(226,304) rotate(125) scale(0.85)" />
+            <use href="#flower-bud" transform="translate(252,246) rotate(55) scale(0.8)" />
+          </g>
+          <g className="canopy-low-right">
+            <use href="#flower-blossom" transform="translate(158,348) scale(0.82)" />
+            <use href="#flower-blossom" transform="translate(206,376) scale(0.78)" />
+            <use href="#flower-blossom" transform="translate(136,388) scale(0.68)" />
+            <use href="#flower-bud" transform="translate(224,410) rotate(95) scale(0.8)" />
+          </g>
+        </g>
+
+        <g>
+          <use href="#leaf-single" className="drift-leaf-1 foliage-front" transform="translate(228,290) scale(0.62)" />
+          <use href="#petal-single" className="drift-petal-1 flower-layer" transform="translate(168,392) scale(0.85)" />
+        </g>
       </svg>
     </div>
   );
@@ -973,59 +1369,90 @@ const InteractiveCreaturesLayer = ({
   theme,
   soundEnabled,
   breezeMode,
-  summonTrigger,
+  gustNonce,
+  pageRoamActive,
+  treeRef,
+  reducedMotion,
   onCreatureNote
 }) => {
   const [creatures, setCreatures] = useState([]);
   const [clickEffects, setClickEffects] = useState([]);
-  const [sunPulse, setSunPulse] = useState(false);
+  const pageRoamRef = useRef(pageRoamActive);
 
-  // Initialize theme-matched creatures that fly around and randomly perch on spots
   useEffect(() => {
-    if (breezeMode === 'still') {
+    pageRoamRef.current = pageRoamActive;
+  }, [pageRoamActive]);
+
+  const getCanopyPctSpot = () => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const pt = getTreeCanopyOrigin(treeRef, w, h);
+    return {
+      xPct: Math.max(3, Math.min(20, (pt.x / w) * 100)),
+      yPct: Math.max(24, Math.min(72, (pt.y / h) * 100))
+    };
+  };
+
+  // Initialize theme-matched creatures perched peacefully on the left-side tree
+  useEffect(() => {
+    if (breezeMode === 'still' || reducedMotion) {
       setCreatures([]);
       return;
     }
 
     const type = theme.creatureType || 'bird';
-    // Curated perch spots anchored primarily on the left-side tree branches + distant edges
-    const perchSpots = [
-      { xPct: 6.5, yPct: 38 },
-      { xPct: 8.5, yPct: 48 },
-      { xPct: 7.5, yPct: 58 },
-      { xPct: 5.5, yPct: 44 },
-      { xPct: 88, yPct: 24 },
-      { xPct: 85, yPct: 56 }
-    ];
 
-    const initialCreatures = Array.from({ length: 2 }, (_, idx) => {
-      const spot = perchSpots[idx % 4];
-      const startPerched = idx === 0;
+    const initialCreatures = Array.from({ length: 2 }, () => {
+      const origin = getCanopyPctSpot();
       return {
-        id: `${theme.id}-${idx}`,
+        id: `${theme.id}-${Math.random()}`,
         type,
-        xPct: spot.xPct,
-        yPct: spot.yPct,
-        targetXPct: spot.xPct,
-        targetYPct: spot.yPct,
-        state: startPerched ? 'perched' : 'flying', // 'flying' | 'perched'
+        xPct: origin.xPct,
+        yPct: origin.yPct,
+        state: 'perched',
         facingRight: true,
-        scale: 0.92 + (idx % 2) * 0.12
+        scale: 0.94
       };
     });
 
     setCreatures(initialCreatures);
 
-    // Autonomous AI loop: creatures smoothly alternate between flying around and sitting/perching
+    // Slow, calm autonomous loop: stays on tree branches by default; roams page only when breeze roam is active
     const interval = setInterval(() => {
+      const allowPageRoam = pageRoamRef.current || breezeMode === 'zephyr';
       setCreatures((prev) =>
         prev.map((c) => {
           const rand = Math.random();
+          if (!allowPageRoam) {
+            // Stay perched on the tree; occasionally hop slowly to another branch on the tree
+            if (rand < 0.28) {
+              const branch = getCanopyPctSpot();
+              return {
+                ...c,
+                state: 'perched',
+                facingRight: branch.xPct >= c.xPct,
+                xPct: branch.xPct,
+                yPct: branch.yPct
+              };
+            }
+            return c.state === 'flying'
+              ? (() => {
+                  const branch = getCanopyPctSpot();
+                  return {
+                    ...c,
+                    state: 'perched',
+                    facingRight: branch.xPct >= c.xPct,
+                    xPct: branch.xPct,
+                    yPct: branch.yPct
+                  };
+                })()
+              : c;
+          }
+
           if (c.state === 'perched') {
-            // 32% chance to take off and fly to a new random sky coordinate or perch
-            if (rand < 0.32) {
-              const nextX = 10 + Math.random() * 80;
-              const nextY = 12 + Math.random() * 68;
+            if (rand < 0.45) {
+              const nextX = 24 + Math.random() * 62;
+              const nextY = 16 + Math.random() * 52;
               return {
                 ...c,
                 state: 'flying',
@@ -1036,24 +1463,18 @@ const InteractiveCreaturesLayer = ({
             }
             return c;
           } else {
-            // Currently flying -> 55% chance to pick a random spot and sit/perch peacefully
             if (rand < 0.55) {
-              const spot = perchSpots[Math.floor(Math.random() * perchSpots.length)];
-              const jitterX = (Math.random() - 0.5) * 8;
-              const jitterY = (Math.random() - 0.5) * 4;
-              const destX = Math.max(8, Math.min(90, spot.xPct + jitterX));
-              const destY = Math.max(10, Math.min(84, spot.yPct + jitterY));
+              const branch = getCanopyPctSpot();
               return {
                 ...c,
                 state: 'perched',
-                facingRight: destX >= c.xPct,
-                xPct: destX,
-                yPct: destY
+                facingRight: branch.xPct >= c.xPct,
+                xPct: branch.xPct,
+                yPct: branch.yPct
               };
             } else {
-              // Keep gliding to another point in the breeze
-              const nextX = 10 + Math.random() * 80;
-              const nextY = 10 + Math.random() * 65;
+              const nextX = 20 + Math.random() * 68;
+              const nextY = 14 + Math.random() * 56;
               return {
                 ...c,
                 state: 'flying',
@@ -1065,32 +1486,95 @@ const InteractiveCreaturesLayer = ({
           }
         })
       );
-    }, 6800);
+    }, 9000);
 
     return () => clearInterval(interval);
-  }, [theme.id, theme.creatureType, breezeMode]);
+  }, [theme.id, theme.creatureType, breezeMode, reducedMotion, treeRef]);
 
-  // Respond when user clicks "Call Nature Friend" in the UI
+  // When breeze button is clicked, launch creatures gently across the page at a calm speed
   useEffect(() => {
-    if (!summonTrigger) return;
+    if (!gustNonce || breezeMode === 'still' || reducedMotion) return;
     const type = theme.creatureType || 'bird';
-    const newId = `summoned-${Date.now()}`;
-    const destX = 24 + Math.random() * 52;
-    const destY = 18 + Math.random() * 45;
+    const origin = getCanopyPctSpot();
+    const gustId = `gust-${Date.now()}-${Math.random()}`;
+    const targetX = 36 + Math.random() * 50;
+    const targetY = Math.max(14, origin.yPct - 10 + (Math.random() - 0.5) * 18);
 
-    setCreatures((prev) => [
-      ...prev.slice(-2), // cap max active interactive creatures at 3 so UI stays serene
-      {
-        id: newId,
-        type,
-        xPct: destX,
-        yPct: destY,
-        state: 'perched',
-        facingRight: Math.random() > 0.5,
-        scale: 1.05
-      }
-    ]);
-  }, [summonTrigger, theme.creatureType]);
+    setCreatures((prev) => {
+      const updated = prev.map((c) => {
+        const destX = 24 + Math.random() * 58;
+        const destY = 16 + Math.random() * 48;
+        return {
+          ...c,
+          state: 'flying',
+          facingRight: destX >= c.xPct,
+          xPct: destX,
+          yPct: destY
+        };
+      });
+      return [
+        ...updated.slice(-2),
+        {
+          id: gustId,
+          type,
+          xPct: origin.xPct,
+          yPct: origin.yPct,
+          state: 'flying',
+          facingRight: true,
+          scale: 0.96,
+          isTransient: true
+        }
+      ];
+    });
+
+    const flyTimer = setTimeout(() => {
+      setCreatures((prev) =>
+        prev.map((c) =>
+          c.id === gustId
+            ? { ...c, xPct: targetX, yPct: targetY, facingRight: targetX >= c.xPct }
+            : c
+        )
+      );
+    }, 100);
+
+    // Return or glide out calmly
+    const exitTimer = setTimeout(() => {
+      setCreatures((prev) =>
+        prev.map((c) =>
+          c.id === gustId ? { ...c, xPct: 108, yPct: Math.max(12, targetY - 6) } : c
+        )
+      );
+    }, 8500);
+
+    const cleanupTimer = setTimeout(() => {
+      setCreatures((prev) => prev.filter((c) => c.id !== gustId));
+    }, 15500);
+
+    return () => {
+      clearTimeout(flyTimer);
+      clearTimeout(exitTimer);
+      clearTimeout(cleanupTimer);
+    };
+  }, [gustNonce, theme.creatureType, breezeMode, reducedMotion]);
+
+  // Smoothly return roaming creatures back to the tree once the breeze window ends
+  useEffect(() => {
+    if (pageRoamActive || breezeMode !== 'gentle') return;
+    setCreatures((prev) =>
+      prev
+        .filter((c) => !c.isTransient)
+        .map((c) => {
+          const branch = getCanopyPctSpot();
+          return {
+            ...c,
+            state: 'perched',
+            facingRight: branch.xPct >= c.xPct,
+            xPct: branch.xPct,
+            yPct: branch.yPct
+          };
+        })
+    );
+  }, [pageRoamActive, breezeMode]);
 
   const handleCreatureClick = (creature, e) => {
     e.stopPropagation();
@@ -1098,12 +1582,12 @@ const InteractiveCreaturesLayer = ({
 
     const effectId = Date.now() + Math.random();
     const labelMap = {
-      bird: ' Chirp-trill!',
-      mejiro: ' Mejiro song!',
-      bat: '(( • )) Sonar ping!',
-      butterfly: 'âœ¨ Flutter chime!',
-      dragonfly: ' Zip!',
-      moth: ' Luna glow!'
+      bird: 'Chirp-trill!',
+      mejiro: 'Mejiro song!',
+      bat: '((•)) Sonar ping!',
+      butterfly: 'Flutter chime!',
+      dragonfly: 'Zip!',
+      moth: 'Luna glow!'
     };
 
     setClickEffects((prev) => [
@@ -1113,7 +1597,7 @@ const InteractiveCreaturesLayer = ({
         xPct: creature.xPct,
         yPct: creature.yPct,
         type: creature.type,
-        text: labelMap[creature.type] || 'âœ¨'
+        text: labelMap[creature.type] || 'Chime!'
       }
     ]);
 
@@ -1125,32 +1609,28 @@ const InteractiveCreaturesLayer = ({
       onCreatureNote(creature.type);
     }
 
-    // Make the clicked creature joyfully take flight to a new spot
-    const nextX = 12 + Math.random() * 76;
-    const nextY = 12 + Math.random() * 62;
+    // Gently flutter to another branch on the tree (or sky spot if page roam is active)
+    const dest =
+      pageRoamRef.current || breezeMode === 'zephyr'
+        ? { xPct: 20 + Math.random() * 68, yPct: 14 + Math.random() * 54, state: 'flying' }
+        : { ...getCanopyPctSpot(), state: 'perched' };
+
     setCreatures((prev) =>
       prev.map((c) =>
         c.id === creature.id
           ? {
               ...c,
-              state: 'flying',
-              facingRight: nextX >= c.xPct,
-              xPct: nextX,
-              yPct: nextY
+              state: dest.state,
+              facingRight: dest.xPct >= c.xPct,
+              xPct: dest.xPct,
+              yPct: dest.yPct
             }
           : c
       )
     );
   };
 
-  const handleSkyPhenomenonClick = () => {
-    setSunPulse(true);
-    playCreatureSound(soundEnabled, theme.id === 'starlit' ? 'owl' : 'sun');
-    if (onCreatureNote) {
-      onCreatureNote(theme.id === 'starlit' ? 'owl' : 'sun');
-    }
-    setTimeout(() => setSunPulse(false), 1200);
-  };
+  if (breezeMode === 'still' || reducedMotion) return null;
 
   // Render bespoke vector artwork for each creature type
   const renderCreatureSVG = (c) => {
@@ -1370,10 +1850,10 @@ const InteractiveCreaturesLayer = ({
             top: `${creature.yPct}%`
           }}
           transition={{
-            left: { duration: 3.8, ease: 'easeInOut' },
-            top: { duration: 3.8, ease: 'easeInOut' },
-            opacity: { duration: 0.4 },
-            scale: { duration: 0.4 }
+            left: { duration: 7.8, ease: [0.22, 0.72, 0.36, 1] },
+            top: { duration: 7.8, ease: [0.52, 0.08, 0.25, 1] },
+            opacity: { duration: 0.6 },
+            scale: { duration: 0.6 }
           }}
           style={{ position: 'fixed' }}
           className="pointer-events-auto z-30 -translate-x-1/2 -translate-y-1/2 group"
@@ -1967,7 +2447,7 @@ const SereneWorkspaceIllustration = ({ theme, breezeMode }) => {
           className="mt-2 px-3.5 py-2 rounded-2xl border text-[11px] flex items-center justify-between gap-2"
         >
           <span className="font-medium truncate">{theme.periodName}</span>
-          <span className="font-mono shrink-0">Tezpur, Assam</span>
+          <span className="font-mono shrink-0">Jorhat, Assam</span>
         </div>
       </div>
     </div>
@@ -2027,29 +2507,130 @@ const PROJECTS_CATALOG = [
     title: 'Skin Lesion Segmentation & Classification',
     shortTitle: 'Skin Lesion AI',
     role: 'MCA Minor Project | Medical CV / Deep Learning',
-    status: 'Active Research',
+    status: 'Kaggle Notebooks',
     accentKey: 'secondary',
-    screenshots: [],
-    summary:
-      'An end-to-end deep learning pipeline on HAM10000 (10,015 dermoscopic images) pairing U-Net (ResNet34 encoder) lesion segmentation with EfficientNet-B3 and ConvNeXt-Tiny 7-class diagnosis.',
-    highlights: [
-      'U-Net with a pretrained ResNet34 encoder reached 95.5% Dice and 91.9% IoU on a held-out test set, masking background skin so the classifier learns strictly from lesion pixels.',
-      'Trained EfficientNet-B3 and ConvNeXt-Tiny with lesion-ID splitting, class-weighted loss, EMA weights, and TTA, reaching 81.6% balanced accuracy and 0.81 macro-F1.'
+    screenshots: [
+      {
+        src: '/projects/skin-lesion/seg-samples.jpg',
+        caption: 'ResNet34 U-Net Masks & Boundary Overlays (Sample Dice: 97.08% – 98.61%)',
+        contain: true
+      },
+      {
+        src: '/projects/skin-lesion/seg-curves.png',
+        caption: 'Iteration 3: Focal Tversky + BCE Loss & Dice Coefficient Curves',
+        contain: true
+      },
+      {
+        src: '/projects/skin-lesion/convnext-confusion-matrix.png',
+        caption: 'Normalized Confusion Matrix — convnext_tiny across 7 Lesion Classes',
+        contain: true
+      },
+      {
+        src: '/projects/skin-lesion/convnext-curves.png',
+        caption: 'convnext_tiny: Training/Validation Loss & Validation Macro-F1',
+        contain: true
+      },
+      {
+        src: '/projects/skin-lesion/efficientnet-curves.png',
+        caption: 'efficientnet_b3: Training/Validation Loss & Validation Macro-F1',
+        contain: true
+      }
     ],
-    stack: ['Python', 'PyTorch', 'U-Net (ResNet34)', 'ConvNeXt-Tiny', 'EfficientNet-B3', 'OpenCV'],
-    links: []
+    kaggleNotebooks: [
+      {
+        stage: 'Stage 01 · Segmentation',
+        title: 'Skin Lesion Segmentation Pipeline v4 (ResNet34 · 50 Epochs)',
+        slug: 'reetiksil/skin-lesion-segmentation-pipelinev4-resnet34-50ep',
+        metric: 'Val Dice ~0.95',
+        description:
+          'U-Net with a pretrained ResNet34 encoder trained using Focal Tversky + BCE loss to isolate dermoscopic lesion masks and boundary overlays before classification.',
+        href: 'https://www.kaggle.com/code/reetiksil/skin-lesion-segmentation-pipelinev4-resnet34-50ep'
+      },
+      {
+        stage: 'Stage 02 · Classification',
+        title: '7-Class Skin Lesion Classification Stage',
+        slug: 'reetiksil/classification-stage',
+        metric: '0.8296 Test Macro-F1',
+        description:
+          'Benchmarks ConvNeXt-Tiny, EfficientNet-B3, classical feature-head classifiers (SVM RBF, Random Forest, LogReg, KNN), and average ensembling across 7 lesion classes.',
+        href: 'https://www.kaggle.com/code/reetiksil/classification-stage'
+      }
+    ],
+    comparisonTable: {
+      title: 'Classification Benchmark & Ensemble Comparison',
+      subtitle: 'Evaluation across deep backbones, feature heads, and ensemble averaging',
+      rows: [
+        { candidate: 'convnext_tiny', valMacroF1: 0.8119, valBalancedAcc: 0.8173, testMacroF1: 0.8087 },
+        { candidate: 'ENSEMBLE (average)', valMacroF1: 0.8049, valBalancedAcc: 0.8173, testMacroF1: 0.8296 },
+        { candidate: 'Head: SVM (RBF)', valMacroF1: 0.8029, valBalancedAcc: 0.7657, testMacroF1: 0.799 },
+        { candidate: 'Head: Random Forest', valMacroF1: 0.8, valBalancedAcc: 0.765, testMacroF1: 0.7941 },
+        { candidate: 'Head: LogReg', valMacroF1: 0.7973, valBalancedAcc: 0.7824, testMacroF1: 0.8034 },
+        { candidate: 'Head: KNN (k=15)', valMacroF1: 0.7902, valBalancedAcc: 0.7472, testMacroF1: 0.7875 },
+        { candidate: 'efficientnet_b3', valMacroF1: 0.7626, valBalancedAcc: 0.7696, testMacroF1: 0.7775 }
+      ]
+    },
+    summary:
+      'An end-to-end medical computer vision pipeline pairing a ResNet34 U-Net lesion segmentation stage with multi-backbone 7-class diagnosis (ConvNeXt-Tiny, EfficientNet-B3, feature heads, and ensemble averaging).',
+    highlights: [
+      'ResNet34 U-Net trained for 50 epochs with Focal Tversky + BCE loss crosses the 92% validation Dice target (~0.95), producing crisp boundary masks (97.08%–98.61% sample Dice).',
+      'Evaluated 7 classification candidates: convnext_tiny led validation (0.8119 macro-F1, 0.8173 balanced accuracy), while ensemble averaging achieved the highest held-out test macro-F1 of 0.8296.'
+    ],
+    stack: ['Python', 'PyTorch', 'U-Net (ResNet34)', 'ConvNeXt-Tiny', 'EfficientNet-B3', 'Kaggle'],
+    links: [
+      {
+        label: 'Segmentation Notebook',
+        href: 'https://www.kaggle.com/code/reetiksil/skin-lesion-segmentation-pipelinev4-resnet34-50ep'
+      },
+      {
+        label: 'Classification Notebook',
+        href: 'https://www.kaggle.com/code/reetiksil/classification-stage'
+      }
+    ]
   },
   {
     id: 'offdp',
     num: '03',
     repoName: 'OFFDP',
+    releaseRepo: 'NarayanChetri/OFFDP',
     liveUrl: null,
     title: 'OFFDP - Offline-First Field Data Platform',
     shortTitle: 'OFFDP (Census 2026)',
     role: '3-Person Group Project | Role: Backend Cloud & RBAC',
-    status: 'v1.0.0 | Expo / RN',
+    status: 'Expo / React Native',
     accentKey: 'tertiary',
     screenshots: [],
+    mobileScreens: [
+      {
+        src: '/projects/offdp/splash.jpg',
+        title: 'Offline-First Launch',
+        tag: 'Collect · Store · Sync',
+        caption: 'Branded offline-first entry screen built for low-connectivity field teams.'
+      },
+      {
+        src: '/projects/offdp/worker-dashboard.jpg',
+        title: 'Field Worker Hub',
+        tag: 'Surveys · Queue Status',
+        caption: 'Field enumerator home showing census forms, local records, and sync readiness.'
+      },
+      {
+        src: '/projects/offdp/census-form.jpg',
+        title: 'GPS Census Form',
+        tag: 'Locality · Household',
+        caption: 'Structured Form 2B data capture with GPS coordinate locking and validation.'
+      },
+      {
+        src: '/projects/offdp/cloud-sync.jpg',
+        title: 'Cloud Synchronization',
+        tag: 'FR-3.1 Delta Queue',
+        caption: 'Two-way background queue syncing local AsyncStorage payloads to Supabase.'
+      },
+      {
+        src: '/projects/offdp/rbac-users.jpg',
+        title: 'RBAC User Management',
+        tag: 'FR-1.3 Access Control',
+        caption: 'Supabase-backed Supervisor & Field Worker role provisioning and management.'
+      }
+    ],
     summary:
       'A 3-person MCA React Native (Expo SDK 58) Digital Census platform for low-connectivity field teams, where I designed and implemented the Supabase cloud backend and Role-Based Access Control (RBAC).',
     highlights: [
@@ -2057,7 +2638,10 @@ const PROJECTS_CATALOG = [
       'Implemented Role-Based Access Control (Supervisor vs. Field Worker) governing survey submission, approval/rejection review, and user management.'
     ],
     stack: ['Supabase', 'RBAC', 'React Native', 'Expo SDK 58', 'AsyncStorage', 'NetInfo'],
-    links: [{ label: 'GitHub Repo', href: 'https://github.com/reetiksil/OFFDP' }]
+    links: [
+      { label: 'GitHub Repo', href: 'https://github.com/reetiksil/OFFDP' },
+      { label: 'Origin Releases', href: 'https://github.com/NarayanChetri/OFFDP/releases/latest' }
+    ]
   },
   {
     id: 'anime-finder',
@@ -2093,13 +2677,18 @@ const PROJECTS_CATALOG = [
     repoName: 'KrishnaPriya__Artistry',
     liveUrl: 'https://krishna-priya-artistry.vercel.app',
     title: 'Krishnapriya Artistry - Art & Craft School Site',
-    shortTitle: 'KrishnaPriya Artistry',
+    shortTitle: 'Krishnapriya Artistry',
     role: 'Full-Stack Web App | Public Site + Admin Dashboard',
     status: 'Live on Vercel',
     accentKey: 'secondary',
-    screenshots: [],
+    screenshots: [
+      {
+        src: '/projects/krishnapriya-artistry/hero.jpg',
+        caption: 'Krishnapriya Artistry — Hero Portal, Latest Crafts & Class Registration'
+      }
+    ],
     summary:
-      'A responsive React & Vite web application for an Art & Craft school, featuring a public-facing student website alongside an administrative dashboard for dynamic content management.',
+      'A responsive React & Vite web application for Krishnapriya Artistry (Art & Craft Centre, Jorhat, Assam), featuring a public showcase for classes, workshops, news, and exhibition galleries alongside an administrative dashboard.',
     highlights: [
       'Public-facing portal with structured art programs, workshop schedules, and student exhibition galleries.',
       'Administrative dashboard built for staff to publish new workshops and manage showcase content dynamically.'
@@ -2203,9 +2792,17 @@ export default function App() {
   const [manualMoodKey, setManualMoodKey] = useState('matcha');
   const [simulatedHour, setSimulatedHour] = useState(null);
 
-  // Ambient Breeze & Audio Controls
+  // Ambient Breeze, Gust, Page Roam, Reduced Motion & Audio Controls
   const [breezeMode, setBreezeMode] = useState('gentle'); // 'gentle' | 'zephyr' | 'still'
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [gustNonce, setGustNonce] = useState(0);
+  const [isGusting, setIsGusting] = useState(false);
+  const [pageRoamActive, setPageRoamActive] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   // Navigation & UI Popovers
   const [activeNav, setActiveNav] = useState('top');
@@ -2232,6 +2829,18 @@ export default function App() {
   const moodPopoverRef = useRef(null);
   const topicMenuRef = useRef(null);
   const navClickLockRef = useRef(0);
+  const treeRef = useRef(null);
+  const gustTimerRef = useRef(null);
+  const roamTimerRef = useRef(null);
+
+  // Listen to OS prefers-reduced-motion changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   // Update live device clock every 30 seconds
   useEffect(() => {
@@ -2253,6 +2862,22 @@ export default function App() {
 
   const theme = MOOD_THEMES[activeMoodKey] || MOOD_THEMES.matcha;
   const seasonMeta = useMemo(() => getSeasonMetadata(liveDate), [liveDate]);
+
+  // Extend active portfolio theme to overall browser chrome (theme-color, color-scheme, root surface)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (!metaTheme) {
+      metaTheme = document.createElement('meta');
+      metaTheme.name = 'theme-color';
+      document.head.appendChild(metaTheme);
+    }
+    metaTheme.setAttribute('content', theme.bgPrimary);
+    document.documentElement.style.colorScheme = theme.isDark ? 'dark' : 'light';
+    document.documentElement.style.backgroundColor = theme.bgPrimary;
+    document.body.style.backgroundColor = theme.bgPrimary;
+    document.body.style.color = theme.textPrimary;
+  }, [theme]);
 
   const formattedDateStr = useMemo(() => {
     return liveDate.toLocaleDateString('en-US', {
@@ -2331,12 +2956,31 @@ export default function App() {
       ? STACK_GROUPS
       : STACK_GROUPS.filter((g) => g.id === stackFilter);
 
-  const handleCycleBreeze = () => {
-    const order = ['gentle', 'zephyr', 'still'];
-    const next = order[(order.indexOf(breezeMode) + 1) % order.length];
-    setBreezeMode(next);
-    playSereneChime(soundEnabled, 'breeze');
+  const handleTriggerGust = () => {
+    if (reducedMotion) return;
+    if (breezeMode === 'still') {
+      setBreezeMode('gentle');
+    }
+    setGustNonce((prev) => prev + 1);
+    setIsGusting(true);
+    setPageRoamActive(true);
+    playWindGustSound(soundEnabled);
+    if (gustTimerRef.current) clearTimeout(gustTimerRef.current);
+    if (roamTimerRef.current) clearTimeout(roamTimerRef.current);
+    gustTimerRef.current = setTimeout(() => {
+      setIsGusting(false);
+    }, 2400);
+    roamTimerRef.current = setTimeout(() => {
+      setPageRoamActive(false);
+    }, 16000);
   };
+
+  useEffect(() => {
+    return () => {
+      if (gustTimerRef.current) clearTimeout(gustTimerRef.current);
+      if (roamTimerRef.current) clearTimeout(roamTimerRef.current);
+    };
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard?.writeText('reetiksil100@gmail.com');
@@ -2377,13 +3021,6 @@ export default function App() {
     { id: 'stack', label: 'Stack' },
     { id: 'contact', label: 'Contact' }
   ];
-
-  const breezeLabel =
-    breezeMode === 'gentle'
-      ? 'Gentle Breeze'
-      : breezeMode === 'zephyr'
-      ? 'Autumn Zephyr'
-      : 'Still';
 
   return (
     <div
@@ -2441,12 +3078,29 @@ export default function App() {
       `}</style>
 
       {/* Ambient Canvas, Left Margin Tree & Creatures */}
-      <CalmBreezeCanvas theme={theme} breezeMode={breezeMode} />
-      <AmbientLeftTree theme={theme} breezeMode={breezeMode} />
+      <CalmBreezeCanvas
+        theme={theme}
+        breezeMode={breezeMode}
+        gustNonce={gustNonce}
+        pageRoamActive={pageRoamActive}
+        treeRef={treeRef}
+        reducedMotion={reducedMotion}
+      />
+      <AmbientLeftTree
+        theme={theme}
+        breezeMode={breezeMode}
+        isGusting={isGusting}
+        reducedMotion={reducedMotion}
+        treeRef={treeRef}
+      />
       <InteractiveCreaturesLayer
         theme={theme}
         soundEnabled={soundEnabled}
         breezeMode={breezeMode}
+        gustNonce={gustNonce}
+        pageRoamActive={pageRoamActive}
+        treeRef={treeRef}
+        reducedMotion={reducedMotion}
       />
 
       {/* =====================================================================
@@ -2632,7 +3286,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="space-y-1 max-h-60 overflow-y-auto pr-1.5">
+                      <div className="space-y-1 max-h-56 overflow-y-auto pr-1.5">
                         <div
                           style={{ color: theme.textMuted }}
                           className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
@@ -2679,26 +3333,73 @@ export default function App() {
                           );
                         })}
                       </div>
+
+                      {/* Ambient Wind & Motion Toggle */}
+                      <div
+                        style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                        className="p-2.5 rounded-2xl border space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
+                          <span style={{ color: theme.textMuted }}>Ambient Motion</span>
+                          {reducedMotion && (
+                            <span style={{ color: theme.accentSecondary }}>Reduced Motion OS</span>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          {[
+                            { id: 'gentle', label: 'Gentle' },
+                            { id: 'zephyr', label: 'Zephyr' },
+                            { id: 'still', label: 'Paused' }
+                          ].map((mode) => {
+                            const active = breezeMode === mode.id;
+                            return (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                onClick={() => setBreezeMode(mode.id)}
+                                style={{
+                                  backgroundColor: active ? theme.accentPrimary : 'transparent',
+                                  color: active
+                                    ? theme.isDark
+                                      ? '#141E1B'
+                                      : '#FFFFFF'
+                                    : theme.textMuted
+                                }}
+                                className="py-1 rounded-xl text-[11px] font-semibold transition cursor-pointer"
+                              >
+                                {mode.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
-              {/* Subtle Breeze Toggle */}
+              {/* Breeze Gust Trigger Button */}
               <button
                 type="button"
-                onClick={handleCycleBreeze}
+                onClick={handleTriggerGust}
                 style={{
                   backgroundColor:
-                    breezeMode !== 'still' ? theme.accentPrimarySoft : theme.bgPrimary,
-                  color: breezeMode !== 'still' ? theme.accentPrimary : theme.textMuted,
-                  borderColor: theme.border
+                    isGusting || breezeMode !== 'still'
+                      ? theme.accentPrimarySoft
+                      : theme.bgPrimary,
+                  color:
+                    isGusting || breezeMode !== 'still'
+                      ? theme.accentPrimary
+                      : theme.textMuted,
+                  borderColor: isGusting ? theme.accentPrimary : theme.border
                 }}
-                className="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer"
-                title={`Ambient Breeze: ${breezeLabel}`}
-                aria-label={`Ambient Breeze: ${breezeLabel}`}
+                className={`w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                  isGusting ? 'scale-110' : ''
+                }`}
+                title="Send a gentle wind gust from the tree (use theme menu to pause ambient motion)"
+                aria-label="Send a gentle wind gust from the tree"
               >
-                <Wind className="w-3.5 h-3.5" />
+                <Wind className={`w-3.5 h-3.5 ${isGusting ? 'animate-pulse' : ''}`} />
               </button>
 
               {/* Subtle Audio Toggle */}
@@ -2822,7 +3523,7 @@ export default function App() {
       ===================================================================== */}
       <section
         id="top"
-        className="relative z-20 w-full overflow-hidden pt-16 pb-24 sm:pt-24 sm:pb-32"
+        className="relative z-20 w-full overflow-hidden min-h-[calc(100vh-5.5rem)] flex items-center py-12 sm:py-16"
       >
         {/* Full-Width Subtle Atmospheric Backdrop */}
         <div
@@ -2832,14 +3533,14 @@ export default function App() {
           className="absolute inset-0 opacity-50 pointer-events-none -z-10"
         />
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
             {/* Left Editorial Column */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={GENTLE_SPRING}
-              className="lg:col-span-7 space-y-8"
+              className="lg:col-span-7 space-y-7"
             >
               <div className="flex flex-wrap items-center gap-3">
                 <button
@@ -2860,18 +3561,21 @@ export default function App() {
                   </span>
                 </button>
 
-                <span style={{ color: theme.textMuted }} className="text-xs font-medium">
-                  MCA Candidate {'\u2022'} Tezpur University
+                <span
+                  style={{ color: theme.textMuted }}
+                  className="text-xs font-bold tracking-wider uppercase"
+                >
+                  MCA {'\u00B7'} TEZPUR UNIVERSITY
                 </span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.12] tracking-tight">
-                Reetik Sil
+                Hello, I&apos;m Reetik.
                 <span
                   style={{ color: theme.accentPrimary }}
                   className="block text-2xl sm:text-4xl font-bold mt-2"
                 >
-                  Software Engineer &amp; MCA Candidate
+                  Exploring the art of software engineering.
                 </span>
               </h1>
 
@@ -2879,15 +3583,32 @@ export default function App() {
                 style={{ color: theme.textMuted }}
                 className="text-base sm:text-lg leading-relaxed max-w-xl"
               >
-                Pursuing my Master of Computer Applications at{' '}
-                <strong style={{ color: theme.textPrimary }}>Tezpur University, Assam</strong>. I build{' '}
-                <strong style={{ color: theme.textPrimary }}>offline-first mobile apps</strong>,{' '}
-                <strong style={{ color: theme.textPrimary }}>full-stack web portals</strong>, and{' '}
-                <strong style={{ color: theme.textPrimary }}>applied computer vision</strong> pipelines with a focus on clean architecture.
+                Currently pursuing my MCA at Tezpur University. I enjoy exploring different areas of software engineering, from web and mobile applications to computer vision.
               </p>
 
+              {/* Focus Area Pills */}
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  'Full-Stack Development',
+                  'Mobile/Web Applications',
+                  'Computer Vision'
+                ].map((area) => (
+                  <span
+                    key={area}
+                    style={{
+                      backgroundColor: theme.surface,
+                      borderColor: theme.border,
+                      color: theme.textPrimary
+                    }}
+                    className="px-3.5 py-1.5 rounded-full border text-xs font-semibold shadow-2xs"
+                  >
+                    {area}
+                  </span>
+                ))}
+              </div>
+
               {/* Primary Actions & Direct Links */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <a
                   href="#projects"
                   style={{
@@ -2923,7 +3644,7 @@ export default function App() {
                     {
                       icon: Linkedin,
                       label: 'LinkedIn',
-                      href: 'https://www.linkedin.com/in/reetiksil',
+                      href: 'https://www.linkedin.com/in/reetik-sil-0b2196369/',
                       external: true
                     },
                     {
@@ -3069,7 +3790,7 @@ export default function App() {
               Project Catalog
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
-              Selected Engineering Work
+              My Works
             </h2>
           </div>
           <p style={{ color: theme.textMuted }} className="text-xs sm:text-sm max-w-md">
@@ -3163,73 +3884,74 @@ export default function App() {
                     </h3>
                   </div>
 
-                  {/* Overview / Live Preview / Repository Switcher */}
-                  <div
-                    style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
-                    className="p-1 rounded-full border inline-flex items-center gap-1 shrink-0 self-start"
-                  >
-                    {[
-                      { id: 'overview', label: 'Overview' },
-                      ...(selectedProject.liveUrl
-                        ? [{ id: 'live', label: 'Live View', icon: Globe }]
-                        : []),
-                      { id: 'repo', label: 'Repository', icon: Github }
-                    ].map((tab) => {
-                      const active = projectViewTab === tab.id;
-                      const IconComp = tab.icon;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => {
-                            setProjectViewTab(tab.id);
-                            playSereneChime(soundEnabled, 'spark');
-                          }}
-                          style={{
-                            color: active
-                              ? theme.isDark
-                                ? '#141E1B'
-                                : '#FFFFFF'
-                              : theme.textMuted
-                          }}
-                          className="relative px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer z-10"
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="projectTabPill"
-                              transition={SMOOTH_SPRING}
-                              style={{ backgroundColor: theme.accentPrimary }}
-                              className="absolute inset-0 rounded-full -z-10"
-                            />
-                          )}
-                          {IconComp && <IconComp className="w-3 h-3" />}
-                          <span>{tab.label}</span>
-                        </button>
-                      );
-                    })}
+                  {/* Overview / Live Preview / Repository Switcher + Release Download */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 self-start">
+                    <div
+                      style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
+                      className="p-1 rounded-full border inline-flex items-center gap-1"
+                    >
+                      {[
+                        { id: 'overview', label: 'Overview' },
+                        ...(selectedProject.liveUrl
+                          ? [{ id: 'live', label: 'Live View', icon: Globe }]
+                          : []),
+                        selectedProject.kaggleNotebooks
+                          ? { id: 'repo', label: 'Kaggle Notebooks', icon: BookOpen }
+                          : { id: 'repo', label: 'Repository', icon: Github }
+                      ].map((tab) => {
+                        const active = projectViewTab === tab.id;
+                        const IconComp = tab.icon;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              setProjectViewTab(tab.id);
+                              playSereneChime(soundEnabled, 'spark');
+                            }}
+                            style={{
+                              color: active
+                                ? theme.isDark
+                                  ? '#141E1B'
+                                  : '#FFFFFF'
+                                : theme.textMuted
+                            }}
+                            className="relative px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer z-10"
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="projectTabPill"
+                                transition={SMOOTH_SPRING}
+                                style={{ backgroundColor: theme.accentPrimary }}
+                                className="absolute inset-0 rounded-full -z-10"
+                              />
+                            )}
+                            {IconComp && <IconComp className="w-3 h-3" />}
+                            <span>{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedProject.releaseRepo && (
+                      <LatestReleaseDownloadButton
+                        repo={selectedProject.releaseRepo}
+                        theme={theme}
+                        variant="solid"
+                      />
+                    )}
                   </div>
                 </div>
 
                 {/* Tab Content */}
                 <AnimatePresence mode="wait">
-                  {projectViewTab === 'overview' && (
-                    <motion.div
-                      key="overview"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={SMOOTH_SPRING}
-                      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
-                    >
-                      <div className="lg:col-span-6">
-                        <ProjectScreenshotCarousel
-                          key={selectedProject.id}
-                          project={selectedProject}
-                          theme={theme}
-                        />
-                      </div>
+                  {projectViewTab === 'overview' && (() => {
+                    const hasMedia =
+                      (selectedProject.screenshots && selectedProject.screenshots.length > 0) ||
+                      (selectedProject.mobileScreens && selectedProject.mobileScreens.length > 0);
 
-                      <div className="lg:col-span-6 space-y-4">
+                    const detailsContent = (
+                      <div className={hasMedia ? 'lg:col-span-6 space-y-4' : 'space-y-4'}>
                         <p
                           style={{ color: theme.textMuted }}
                           className="text-sm leading-relaxed"
@@ -3302,8 +4024,41 @@ export default function App() {
                           </div>
                         )}
                       </div>
-                    </motion.div>
-                  )}
+                    );
+
+                    return (
+                      <motion.div
+                        key="overview"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={SMOOTH_SPRING}
+                        className="space-y-6"
+                      >
+                        {hasMedia ? (
+                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                            <div className="lg:col-span-6">
+                              <ProjectScreenshotCarousel
+                                key={selectedProject.id}
+                                project={selectedProject}
+                                theme={theme}
+                              />
+                            </div>
+                            {detailsContent}
+                          </div>
+                        ) : (
+                          detailsContent
+                        )}
+
+                        {selectedProject.comparisonTable && (
+                          <ProjectComparisonTable
+                            comparison={selectedProject.comparisonTable}
+                            theme={theme}
+                          />
+                        )}
+                      </motion.div>
+                    );
+                  })()}
 
                   {projectViewTab === 'live' && (
                     <motion.div
@@ -3325,11 +4080,19 @@ export default function App() {
                       exit={{ opacity: 0, y: -6 }}
                       transition={SMOOTH_SPRING}
                     >
-                      <ProjectRepoViewer
-                        key={selectedProject.id}
-                        project={selectedProject}
-                        theme={theme}
-                      />
+                      {selectedProject.kaggleNotebooks ? (
+                        <ProjectKaggleViewer
+                          key={selectedProject.id}
+                          project={selectedProject}
+                          theme={theme}
+                        />
+                      ) : (
+                        <ProjectRepoViewer
+                          key={selectedProject.id}
+                          project={selectedProject}
+                          theme={theme}
+                        />
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -3600,7 +4363,7 @@ export default function App() {
                   <span>GitHub</span>
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/reetiksil"
+                  href="https://www.linkedin.com/in/reetik-sil-0b2196369/"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
