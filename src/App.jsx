@@ -2463,7 +2463,8 @@ const PROJECTS_CATALOG = [
     id: 'sunlit-pages',
     num: '01',
     repoName: 'sunlit-pages',
-    liveUrl: 'https://sunlit-pages.vercel.app',
+    liveUrl: 'https://sunlitpages.vercel.app',
+    iframeBlocked: true,
     title: 'Sunlit Pages - Distraction-Free Reading Room',
     shortTitle: 'Sunlit Pages',
     role: 'Full-Stack Web App | Next.js & TypeScript',
@@ -2495,7 +2496,7 @@ const PROJECTS_CATALOG = [
     ],
     stack: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Vitest', 'Playwright'],
     links: [
-      { label: 'Live Site', href: 'https://sunlit-pages.vercel.app' },
+      { label: 'Live Site', href: 'https://sunlitpages.vercel.app' },
       { label: 'GitHub Repo', href: 'https://github.com/reetiksil/sunlit-pages' }
     ]
   },

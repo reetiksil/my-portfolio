@@ -205,16 +205,65 @@ export const ProjectLivePreview = ({ project, theme }) => {
         </a>
       </div>
 
-      {/* Partial Live View Iframe */}
-      <div className="relative w-full h-[380px] bg-white">
-        <iframe
-          src={project.liveUrl}
-          title={`${project.title} Live Preview`}
-          className="w-full h-full border-0"
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-        />
-      </div>
+      {/* Partial Live View Iframe (or Launcher Card when site enforces X-Frame-Options: DENY) */}
+      {project.iframeBlocked ? (
+        <div className="relative w-full h-[380px] overflow-hidden flex items-center justify-center p-6 text-center">
+          {project.screenshots?.[0]?.src && (
+            <img
+              src={project.screenshots[0].src}
+              alt={project.title}
+              className="absolute inset-0 w-full h-full object-cover object-top scale-105 blur-[2px] opacity-30 pointer-events-none"
+              loading="lazy"
+            />
+          )}
+          <div
+            style={{
+              backgroundColor: theme.surfaceElevated,
+              borderColor: theme.border
+            }}
+            className="relative z-10 max-w-md w-full rounded-2xl border p-6 shadow-lg space-y-3"
+          >
+            <div
+              style={{
+                backgroundColor: theme.accentPrimarySoft,
+                color: theme.accentPrimary
+              }}
+              className="w-10 h-10 rounded-xl mx-auto flex items-center justify-center"
+            >
+              <Globe className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="text-sm font-bold">{project.shortTitle} Live App</div>
+              <p style={{ color: theme.textMuted }} className="text-xs leading-relaxed">
+                This deployment sets <span className="font-mono">X-Frame-Options: DENY</span>, so browsers block inline iframe embedding. Open the live site directly in a new tab.
+              </p>
+            </div>
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                backgroundColor: theme.accentPrimary,
+                color: theme.isDark ? '#141E1B' : '#FFFFFF'
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold hover:opacity-90 transition shadow-2xs"
+            >
+              <span>Launch {project.shortTitle}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="relative w-full h-[380px] bg-white">
+          <iframe
+            src={project.liveUrl}
+            title={`${project.title} Live Preview`}
+            className="w-full h-full border-0"
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+          />
+        </div>
+      )}
     </div>
   );
 };
