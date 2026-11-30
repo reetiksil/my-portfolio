@@ -205,23 +205,27 @@ export const ProjectLivePreview = ({ project, theme }) => {
         </a>
       </div>
 
-      {/* Partial Live View Iframe (or Launcher Card when site enforces X-Frame-Options: DENY) */}
+      {/* Partial Live View Iframe (or Launcher Card when site disallows iframe embedding) */}
       {project.iframeBlocked ? (
         <div className="relative w-full h-[380px] overflow-hidden flex items-center justify-center p-6 text-center">
           {project.screenshots?.[0]?.src && (
             <img
               src={project.screenshots[0].src}
               alt={project.title}
-              className="absolute inset-0 w-full h-full object-cover object-top scale-105 blur-[2px] opacity-30 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover object-top opacity-75 pointer-events-none"
               loading="lazy"
             />
           )}
+          <div
+            style={{ backgroundColor: theme.isDark ? 'rgba(15, 23, 20, 0.55)' : 'rgba(249, 247, 242, 0.45)' }}
+            className="absolute inset-0 backdrop-blur-[2px] pointer-events-none"
+          />
           <div
             style={{
               backgroundColor: theme.surfaceElevated,
               borderColor: theme.border
             }}
-            className="relative z-10 max-w-md w-full rounded-2xl border p-6 shadow-lg space-y-3"
+            className="relative z-10 max-w-sm w-full rounded-2xl border p-6 shadow-xl space-y-3"
           >
             <div
               style={{
@@ -235,7 +239,7 @@ export const ProjectLivePreview = ({ project, theme }) => {
             <div className="space-y-1">
               <div className="text-sm font-bold">{project.shortTitle} Live App</div>
               <p style={{ color: theme.textMuted }} className="text-xs leading-relaxed">
-                This deployment sets <span className="font-mono">X-Frame-Options: DENY</span>, so browsers block inline iframe embedding. Open the live site directly in a new tab.
+                Deployed live on Vercel. Open in a full browser tab to explore reading themes, typography, and interactive controls.
               </p>
             </div>
             <a
@@ -248,7 +252,7 @@ export const ProjectLivePreview = ({ project, theme }) => {
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold hover:opacity-90 transition shadow-2xs"
             >
-              <span>Launch {project.shortTitle}</span>
+              <span>Open {project.shortTitle}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
